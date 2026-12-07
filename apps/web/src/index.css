@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #ebe9e3;
+  --color-surface: #ffffff;
+  --color-ink: #1e1e1c;
+  --color-muted: #6b6a64;
+  --color-line: #d8d5cc;
+  --color-accent: #2e5a4c;
+  --color-accent-strong: #23463b;
+  --color-accent-soft: #e2ebe6;
+  --color-warn: #8a5a12;
+  --color-warn-soft: #f6ecd9;
+  --color-danger: #9b2c2c;
+  --color-danger-soft: #f6e3e1;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-document: Calibri, Carlito, "Segoe UI", ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  html {
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+/* The document page: A4 width with Word's default 2.54 cm margins. */
+.doc-page {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 25.4mm;
+  font-family: var(--font-document);
+  font-size: 11pt;
+  line-height: 1.35;
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 2px rgb(30 30 28 / 0.08),
+    0 8px 24px rgb(30 30 28 / 0.06);
+}
+
+.doc-page .ProseMirror {
+  outline: none;
+}
+
+.doc-page .ProseMirror > * + * {
+  margin-top: 0.6em;
+}
+
+.doc-page h1 {
+  font-size: 16pt;
+  font-weight: 700;
+  margin-top: 1.1em;
+}
+.doc-page h1:first-child {
+  font-size: 22pt;
+  font-weight: 600;
+  margin-top: 0;
+}
+.doc-page h2 {
+  font-size: 13pt;
+  font-weight: 700;
+  margin-top: 0.9em;
+}
+.doc-page h3 {
+  font-size: 11.5pt;
+  font-weight: 700;
+  margin-top: 0.8em;
+}
+
+.doc-page ul,
+.doc-page ol {
+  padding-left: 1.6em;
+}
+.doc-page ul {
+  list-style: disc;
+}
+.doc-page ul ul {
+  list-style: circle;
+}
+.doc-page ol {
+  list-style: decimal;
+}
+.doc-page li > p + * {
+  margin-top: 0.3em;
+}
+
+.doc-page table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.doc-page td,
+.doc-page th {
+  border: 1px solid #7a786f;
+  padding: 0.25em 0.45em;
+  vertical-align: top;
+  text-align: left;
+}
+
+.doc-page a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.doc-page .page-break {
+  margin: 1.4em -25.4mm;
+  border-top: 1px dashed var(--color-line);
+  position: relative;
+}
+.doc-page .page-break::after {
+  content: "Page break";
+  position: absolute;
+  right: 25.4mm;
+  top: -0.7em;
+  padding: 0 0.5em;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font: 10px var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.doc-page .page-break.ProseMirror-selectednode {
+  border-top-color: var(--color-accent);
+}
+
+/* Block ids in the left margin, for checking what the AI will cite. */
+.show-block-ids [data-block-id] {
+  position: relative;
+}
+.show-block-ids [data-block-id]::before {
+  content: attr(data-block-id);
+  position: absolute;
+  left: -21mm;
+  top: 0.2em;
+  font: 10px/1.4 var(--font-mono);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+.show-block-ids td [data-block-id]::before,
+.show-block-ids th [data-block-id]::before,
+.show-block-ids li [data-block-id]::before {
+  display: none;
+}
