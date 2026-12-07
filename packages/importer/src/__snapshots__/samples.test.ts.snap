@@ -1,0 +1,303 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`sample policy acceptable-use.docx > matches the snapshot 1`] = `
+"title: Acceptable Use Policy
+doc
+  heading blockId=b-001 level=1 | Acceptable Use Policy
+  paragraph blockId=b-002 | Larchmere Analytics Ltd · Version 2.0 · Owner: Operations Director
+  heading blockId=b-003 level=1 | Introduction
+  paragraph blockId=b-004 | Company devices, accounts and data are provided so that you can do your job. This policy explains what is and is not acceptable when using them. By signing your contract you agree to follow it.
+  heading blockId=b-005 level=1 | Using company equipment
+  paragraph blockId=b-006 | You are responsible for the laptop and phone issued to you. In particular:
+  bulletList
+    listItem
+      paragraph blockId=b-007 | keep the operating system and applications up to date when prompted;
+    listItem
+      paragraph blockId=b-008 | do not disable the antivirus, disk encryption or device management software;
+    listItem
+      paragraph blockId=b-009 | lock your screen whenever you leave your device, even briefly;
+    listItem
+      paragraph blockId=b-010 | do not install software that has not been approved by IT.
+  paragraph blockId=b-011 | Limited personal use is allowed, provided it does not interfere with your work or break any law.
+  heading blockId=b-012 level=1 | Working away from the office
+  paragraph blockId=b-013 | When working from home or in public places:
+  bulletList
+    listItem
+      paragraph blockId=b-014 | make sure nobody can read your screen, and take calls about client work somewhere private;
+    listItem
+      paragraph blockId=b-015 | never leave devices unattended in cars or public places;
+    listItem
+      paragraph blockId=b-016 | connect through the company VPN when using any network other than your home network: 
+      bulletList
+        listItem
+          paragraph blockId=b-017 | public Wi-Fi in cafés, hotels and trains counts as untrusted;
+        listItem
+          paragraph blockId=b-018 | mobile hotspots from your own phone are acceptable.
+  heading blockId=b-019 level=1 | Email and the internet
+  paragraph blockId=b-020 | Be cautious with links and attachments. If a message looks suspicious, [underline:do not open it]; report it to the IT service desk using the [italic:Report phishing] button.
+  paragraph blockId=b-021 | You must not use company systems to access, store or send material that is illegal, offensive or discriminatory.
+  heading blockId=b-022 level=1 | Handling information
+  paragraph blockId=b-023 | Information is labelled [bold:Public], [bold:Internal] or [bold:Confidential]. Confidential information, including all client data, must only be shared with people who need it, and must not be copied to personal email, personal cloud storage or removable media.
+  paragraph blockId=b-024 | Keep your desk clear of papers containing Internal or Confidential information when you are not at it, and shred printed copies when they are no longer needed.
+  heading blockId=b-025 level=1 | Social media
+  paragraph blockId=b-026 | Do not post about clients, projects or internal matters on social media. Only the Marketing team speaks for the company publicly.
+  heading blockId=b-027 level=1 | Monitoring
+  paragraph blockId=b-028 | The company monitors use of its systems to keep them secure, in line with data protection law. Monitoring is proportionate and is explained in the employee privacy notice.
+  heading blockId=b-029 level=1 | Breaches
+  paragraph blockId=b-030 | Misuse of company systems may lead to disciplinary action and, where the law has been broken, may be reported to the authorities."
+`;
+
+exports[`sample policy access-control.docx > matches the snapshot 1`] = `
+"title: Access Control Policy
+doc
+  heading blockId=b-001 level=1 | Access Control Policy
+  paragraph blockId=b-002 | Larchmere Analytics Ltd · Version 1.2 · Owner: Head of IT
+  heading blockId=b-003 level=1 | 1. Purpose
+  paragraph blockId=b-004 | This policy sets out how Larchmere Analytics grants, reviews and removes access to its information and systems, so that people have the access they need for their role and [bold:no more].
+  heading blockId=b-005 level=1 | 2. Scope
+  paragraph blockId=b-006 | It applies to all employees, contractors and temporary staff, and to every system that stores or processes company or client data, whether hosted on premises or in the cloud.
+  heading blockId=b-007 level=1 | 3. Principles
+  orderedList start=1 type=1
+    listItem
+      paragraph blockId=b-008 | Access is granted on the basis of [bold:least privilege] and business need.
+    listItem
+      paragraph blockId=b-009 | Every user has a unique, named account. Shared accounts are not permitted, except for documented service accounts owned by a named engineer.
+    listItem
+      paragraph blockId=b-010 | Duties that could allow fraud or undetected error, such as raising and approving the same payment, are split between different people.
+  heading blockId=b-011 level=1 | 4. Account lifecycle
+  heading blockId=b-012 level=2 | 4.1 Joiners
+  paragraph blockId=b-013 | Line managers request access through the IT service desk using the standard role templates. IT creates accounts only after HR confirms that pre-employment checks are complete.
+  heading blockId=b-014 level=2 | 4.2 Movers
+  paragraph blockId=b-015 | When a person changes role, their manager reviews existing access within [italic:five working days], and access no longer needed is removed.
+  heading blockId=b-016 level=2 | 4.3 Leavers
+  paragraph blockId=b-017 | All access is disabled by the end of the person's last working day. Laptops, tokens and building passes are returned to IT, who confirm this on the leaver checklist.
+  heading blockId=b-018 level=1 | 5. Authentication
+  orderedList start=1 type=1
+    listItem
+      paragraph blockId=b-019 | Multi-factor authentication is required for: 
+      orderedList start=1 type=a
+        listItem
+          paragraph blockId=b-020 | email and collaboration tools;
+        listItem
+          paragraph blockId=b-021 | all remote access, including the VPN;
+        listItem
+          paragraph blockId=b-022 | every administrator account.
+    listItem
+      paragraph blockId=b-023 | Passwords are at least 14 characters and are stored in the company password manager. They must never be written down or shared.
+    listItem
+      paragraph blockId=b-024 | Initial passwords are issued through a one-time link and must be changed at first login.
+  heading blockId=b-025 level=1 | 6. Privileged access
+  paragraph blockId=b-026 | Administrator rights are held on separate accounts used only for administrative tasks. Privileged accounts are approved by the Head of IT and their activity is logged centrally.
+  heading blockId=b-027 level=1 | 7. Access reviews
+  paragraph blockId=b-028 | System owners review who has access to their systems on the schedule below and record the outcome.
+  table
+    tableRow
+      tableCell
+        paragraph blockId=b-029 | [bold:System type]
+      tableCell
+        paragraph blockId=b-030 | [bold:Review frequency]
+      tableCell
+        paragraph blockId=b-031 | [bold:Reviewer]
+    tableRow
+      tableCell
+        paragraph blockId=b-032 | Production client data
+      tableCell
+        paragraph blockId=b-033 | Quarterly
+      tableCell
+        paragraph blockId=b-034 | System owner
+    tableRow
+      tableCell
+        paragraph blockId=b-035 | Administrator accounts
+      tableCell
+        paragraph blockId=b-036 | Quarterly
+      tableCell
+        paragraph blockId=b-037 | Head of IT
+    tableRow
+      tableCell
+        paragraph blockId=b-038 | Internal business systems
+      tableCell
+        paragraph blockId=b-039 | Every six months
+      tableCell
+        paragraph blockId=b-040 | System owner
+    tableRow
+      tableCell
+        paragraph blockId=b-041 | Source code repositories
+      tableCell
+        paragraph blockId=b-042 | Every six months
+      tableCell
+        paragraph blockId=b-043 | Engineering lead
+  heading blockId=b-044 level=1 | 8. Compliance
+  paragraph blockId=b-045 | Breaches of this policy may lead to disciplinary action. This policy is reviewed every year by the Head of IT and approved by the Leadership Team."
+`;
+
+exports[`sample policy incident-management.docx > matches the snapshot 1`] = `
+"title: Incident Management Policy
+doc
+  heading blockId=b-001 level=1 | Incident Management Policy
+  paragraph blockId=b-002 | Larchmere Analytics Ltd · Version 1.0 · Owner: Information Security Lead
+  heading blockId=b-003 level=1 | 1. Purpose
+  paragraph blockId=b-004 | This policy makes sure security incidents are reported quickly, handled consistently and learned from, so that harm to the company and its clients is kept to a minimum.
+  heading blockId=b-005 level=1 | 2. Definitions
+  paragraph blockId=b-006 | A [bold:security event] is anything that may affect the confidentiality, integrity or availability of information. A [bold:security incident] is an event that has been assessed and confirmed as causing, or likely to cause, harm.
+  heading blockId=b-007 level=1 | 3. Roles
+  paragraph blockId=b-008 | The [bold:Information Security Lead] owns this policy and coordinates the response to every incident. For high-severity incidents an incident team is formed, made up of the Information Security Lead, the Head of IT, the Operations Director and, where personal data is involved, the Data Protection Officer.
+  heading blockId=b-009 level=1 | 4. Reporting
+  paragraph blockId=b-010 | Everyone must report suspected security events immediately to the IT service desk, by phone or through the service desk portal. Do not investigate the event yourself, and do not delete anything that could be evidence.
+  heading blockId=b-011 level=1 | 5. Assessment and severity
+  paragraph blockId=b-012 | The Information Security Lead assesses each reported event within [italic:four working hours] and decides whether it is an incident and how severe it is.
+  table
+    tableRow
+      tableCell
+        paragraph blockId=b-013 | [bold:Severity]
+      tableCell
+        paragraph blockId=b-014 | [bold:Example]
+      tableCell
+        paragraph blockId=b-015 | [bold:Response time]
+    tableRow
+      tableCell
+        paragraph blockId=b-016 | High
+      tableCell
+        paragraph blockId=b-017 | Client data exposed; ransomware on any device
+      tableCell
+        paragraph blockId=b-018 | Immediately, 24/7
+    tableRow
+      tableCell
+        paragraph blockId=b-019 | Medium
+      tableCell
+        paragraph blockId=b-020 | Compromised user account with no evidence of data access
+      tableCell
+        paragraph blockId=b-021 | Within 4 hours
+    tableRow
+      tableCell
+        paragraph blockId=b-022 | Low
+      tableCell
+        paragraph blockId=b-023 | Phishing email reported, not clicked
+      tableCell
+        paragraph blockId=b-024 | Next working day
+  heading blockId=b-025 level=1 | 6. Response
+  orderedList start=1 type=1
+    listItem
+      paragraph blockId=b-026 | Contain the incident, for example by isolating affected devices or disabling compromised accounts.
+    listItem
+      paragraph blockId=b-027 | Preserve evidence: 
+      orderedList start=1 type=a
+        listItem
+          paragraph blockId=b-028 | record what was seen, by whom and when;
+        listItem
+          paragraph blockId=b-029 | take copies of relevant logs before they are overwritten;
+        listItem
+          paragraph blockId=b-030 | keep a record of who has handled each item of evidence.
+    listItem
+      paragraph blockId=b-031 | Eradicate the cause and restore affected systems from known good backups.
+    listItem
+      paragraph blockId=b-032 | Notify those who must be told. Personal data breaches that are likely to risk people's rights are reported to the Information Commissioner's Office within 72 hours, and affected clients are told as their contracts require.
+  heading blockId=b-033 level=1 | 7. After an incident
+  paragraph blockId=b-034 | Within two weeks of closing a medium or high incident, the Information Security Lead holds a review with those involved. The review records the root cause, what went well and what should change. Agreed actions are tracked to completion and lessons are shared in staff awareness sessions.
+  heading blockId=b-035 level=1 | 8. Records
+  paragraph blockId=b-036 | All incidents are recorded in the incident log, which is kept for six years.
+  pageBreak
+  heading blockId=b-037 level=1 | Appendix A: Contact list
+  table
+    tableRow
+      tableCell
+        paragraph blockId=b-038 | [bold:Role]
+      tableCell
+        paragraph blockId=b-039 | [bold:Contact]
+    tableRow
+      tableCell
+        paragraph blockId=b-040 | IT service desk
+      tableCell
+        paragraph blockId=b-041 | Extension 4000, service desk portal
+    tableRow
+      tableCell
+        paragraph blockId=b-042 | Information Security Lead
+      tableCell
+        paragraph blockId=b-043 | Out-of-hours mobile on the on-call rota
+    tableRow
+      tableCell
+        paragraph blockId=b-044 | Data Protection Officer
+      tableCell
+        paragraph blockId=b-045 | dpo@larchmere.example
+  paragraph blockId=b-046"
+`;
+
+exports[`sample policy supplier-security.docx > matches the snapshot 1`] = `
+"title: Supplier Security Policy
+doc
+  heading blockId=b-001 level=1 | Supplier Security Policy
+  paragraph blockId=b-002 | Larchmere Analytics Ltd · Version 1.1 · Owner: Procurement Manager
+  heading blockId=b-003 level=1 | Purpose and scope
+  paragraph blockId=b-004 | Larchmere relies on suppliers for hosting, software and professional services. This policy makes sure that suppliers who handle our information, or our clients' information, protect it to the standard we would ourselves. It covers selecting, contracting, monitoring and ending supplier relationships.
+  heading blockId=b-005 level=1 | Supplier tiers
+  paragraph blockId=b-006 | Every supplier is placed in a tier when it is first engaged. The tier sets the checks we carry out.
+  table
+    tableRow
+      tableCell
+        paragraph blockId=b-007 | [bold:Tier]
+      tableCell
+        paragraph blockId=b-008 | [bold:Description]
+      tableCell
+        paragraph blockId=b-009 | [bold:Checks before contract]
+      tableCell
+        paragraph blockId=b-010 | [bold:Ongoing review]
+    tableRow
+      tableCell
+        paragraph blockId=b-011 | 1
+      tableCell
+        paragraph blockId=b-012 | Processes client data or hosts production systems
+      tableCell
+        paragraph blockId=b-013 | Security questionnaire, evidence of certification (e.g. ISO 27001 or SOC 2), data processing agreement
+      tableCell
+        paragraph blockId=b-014 | Annually
+    tableRow
+      tableCell
+        paragraph blockId=b-015 | 2
+      tableCell
+        paragraph blockId=b-016 | Has access to internal company data
+      tableCell
+        paragraph blockId=b-017 | Security questionnaire, data processing agreement where personal data is involved
+      tableCell
+        paragraph blockId=b-018 | Every two years
+    tableRow
+      tableCell
+        paragraph blockId=b-019 | 3
+      tableCell
+        paragraph blockId=b-020 | No access to company data
+      tableCell
+        paragraph blockId=b-021 | None beyond standard procurement
+      tableCell
+        paragraph blockId=b-022 | None
+  heading blockId=b-023 level=1 | Selecting suppliers
+  paragraph blockId=b-024 | The Procurement Manager and the Information Security Lead assess Tier 1 and Tier 2 suppliers before any contract is signed. Suppliers that cannot show adequate controls are not engaged unless the Leadership Team formally accepts the risk.
+  heading blockId=b-025 level=1 | Contracts
+  paragraph blockId=b-026 | Contracts with Tier 1 and Tier 2 suppliers must include:
+  bulletList
+    listItem
+      paragraph blockId=b-027 | confidentiality obligations that continue after the contract ends;
+    listItem
+      paragraph blockId=b-028 | the security controls the supplier will maintain;
+    listItem
+      paragraph blockId=b-029 | a duty to notify us of any security incident affecting our data within [bold:24 hours];
+    listItem
+      paragraph blockId=b-030 | our right to audit, or to receive independent audit reports;
+    listItem
+      paragraph blockId=b-031 | return or secure deletion of our data when the contract ends.
+  heading blockId=b-032 level=2 | Subcontractors
+  paragraph blockId=b-033 | Tier 1 suppliers must tell us before using subcontractors that will handle our data, and must pass the same security obligations on to them.
+  heading blockId=b-034 level=1 | Cloud services
+  paragraph blockId=b-035 | Cloud services are treated as suppliers under this policy. In addition, before adopting a new cloud service the Head of IT confirms:
+  orderedList start=1 type=1
+    listItem
+      paragraph blockId=b-036 | where data will be stored, and that this meets our contractual commitments to clients;
+    listItem
+      paragraph blockId=b-037 | which security responsibilities sit with the provider and which sit with us;
+    listItem
+      paragraph blockId=b-038 | how we would retrieve our data and move to another provider if needed.
+  heading blockId=b-039 level=1 | Monitoring
+  heading blockId=b-040 level=2 | Performance and changes
+  paragraph blockId=b-041 | Supplier owners review Tier 1 and Tier 2 suppliers at the frequency set by their tier, checking for security incidents, changes to the service and changes to certifications.
+  heading blockId=b-042 level=3 | Material changes
+  paragraph blockId=b-043 | Where a supplier makes a material change, such as moving data to a new country, the supplier is re-assessed before the change is accepted.
+  heading blockId=b-044 level=1 | Ending a relationship
+  paragraph blockId=b-045 | When a contract ends, the supplier owner makes sure all access is removed and obtains written confirmation that our data has been returned or deleted."
+`;
