@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { controls, controlsByTheme, isControlId } from "./index.js";
+import { controls, controlsByTheme, isControlId } from "./index.ts";
 
 describe("ISO 27001:2022 Annex A framework", () => {
   it("has 93 controls with unique ids", () => {

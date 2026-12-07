@@ -9,7 +9,7 @@
   "scripts": {
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "tsc -b",
+    "typecheck": "pnpm -r typecheck",
     "test": "vitest run"
   },
   "devDependencies": {

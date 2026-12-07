@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BlockIdSchema, BlockSchema } from "./schemas.js";
+import { BlockIdSchema, BlockSchema } from "./schemas.ts";
 
 describe("block ids", () => {
   it("accepts zero-padded b- ids", () => {

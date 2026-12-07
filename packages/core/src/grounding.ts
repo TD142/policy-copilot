@@ -1,4 +1,4 @@
-import type { Block, ModelAnalysis } from "./schemas.js";
+import type { Block, ModelAnalysis } from "./schemas.ts";
 
 export type GroundedAnalysis = ModelAnalysis & { dropped: number };
 

@@ -4,13 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+    ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "tsc -b"
+    "typecheck": "tsc"
   },
   "dependencies": {
     "zod": "^4.6.7"
