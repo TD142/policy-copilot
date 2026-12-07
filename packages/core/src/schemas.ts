@@ -49,6 +49,7 @@ export const PolicyDocumentSchema = z.object({
   content: TipTapNodeSchema,
   blocks: z.array(BlockSchema),
   createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
 });
 export type PolicyDocument = z.infer<typeof PolicyDocumentSchema>;
 

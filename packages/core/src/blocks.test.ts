@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveBlocks } from "./blocks.ts";
+import { deriveBlocks, findBlockIdProblems } from "./blocks.ts";
 import type { TipTapNode } from "./schemas.ts";
 
 const para = (blockId: string, ...content: TipTapNode[]): TipTapNode => ({
@@ -55,5 +55,29 @@ describe("deriveBlocks", () => {
     };
 
     expect(deriveBlocks(doc)).toEqual([{ id: "b-002", type: "paragraph", text: "one\ntwo" }]);
+  });
+});
+
+describe("findBlockIdProblems", () => {
+  it("accepts unique, well-formed ids", () => {
+    const doc: TipTapNode = { type: "doc", content: [para("b-001"), para("b-002")] };
+    expect(findBlockIdProblems(doc)).toEqual([]);
+  });
+
+  it("reports missing, malformed and repeated ids", () => {
+    const doc: TipTapNode = {
+      type: "doc",
+      content: [
+        para("b-001"),
+        { type: "paragraph" },
+        { type: "heading", attrs: { blockId: "x-9", level: 1 } },
+        para("b-001"),
+      ],
+    };
+    expect(findBlockIdProblems(doc)).toEqual([
+      "A paragraph has a missing or malformed block id (undefined).",
+      "A heading has a missing or malformed block id (x-9).",
+      "Block id b-001 is used more than once.",
+    ]);
   });
 });
