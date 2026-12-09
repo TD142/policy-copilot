@@ -1,15 +1,13 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { buildApp } from "./app.ts";
+import { connectDatabase } from "./db/client.ts";
 import { createDocumentRepository } from "./repositories/documents.ts";
 import { createDocumentService } from "./services/documents.ts";
 
-const databasePath = process.env.DATABASE_PATH ?? "data/policy-copilot.db";
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.");
 const port = Number(process.env.PORT ?? 3001);
 
-mkdirSync(dirname(databasePath), { recursive: true });
-const db = new DatabaseSync(databasePath);
+const { db } = await connectDatabase(databaseUrl);
 
 const app = await buildApp({
   services: { documents: createDocumentService(createDocumentRepository(db)) },

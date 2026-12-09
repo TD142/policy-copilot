@@ -5,8 +5,8 @@ import type { DocumentRepository } from "../repositories/documents.ts";
 
 /** Document use cases, shared by the HTTP routes and (later) the MCP server. */
 export const createDocumentService = (documents: DocumentRepository) => {
-  const get = (id: string) => {
-    const doc = documents.get(id);
+  const get = async (id: string) => {
+    const doc = await documents.get(id);
     if (!doc) throw new NotFoundError(`No document with id ${id}.`);
     return doc;
   };
@@ -27,7 +27,7 @@ export const createDocumentService = (documents: DocumentRepository) => {
 
     upload: async (file: { name: string; bytes: Uint8Array }) => {
       const imported = await importOrReject(file.bytes);
-      const document = documents.create({
+      const document = await documents.create({
         title: imported.title ?? file.name.replace(/\.docx$/i, ""),
         content: imported.content,
         blocks: imported.blocks,
@@ -38,10 +38,10 @@ export const createDocumentService = (documents: DocumentRepository) => {
     },
 
     /** Replaces the content and rebuilds the block index. Ids must be valid and unique. */
-    save: (id: string, content: TipTapNode) => {
+    save: async (id: string, content: TipTapNode) => {
       const problems = findBlockIdProblems(content);
       if (problems.length) throw new InvalidInputError("INVALID_BLOCK_IDS", problems.join(" "));
-      const doc = documents.update(id, content, deriveBlocks(content));
+      const doc = await documents.update(id, content, deriveBlocks(content));
       if (!doc) throw new NotFoundError(`No document with id ${id}.`);
       return doc;
     },

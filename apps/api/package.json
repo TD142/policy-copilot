@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch --disable-warning=ExperimentalWarning src/server.ts",
-    "typecheck": "tsc"
+    "dev": "node --watch --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning src/server.ts",
+    "typecheck": "tsc",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@fastify/multipart": "^10.1.9",
@@ -13,11 +14,15 @@
     "@fastify/swagger-ui": "^6.1.5",
     "@policy-copilot/core": "workspace:*",
     "@policy-copilot/importer": "workspace:*",
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
     "fastify-type-provider-zod": "^7.0.0",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
     "openapi-types": "^12.1.3"
   }
 }

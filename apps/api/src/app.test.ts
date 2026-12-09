@@ -1,27 +1,32 @@
 import { PolicyDocumentSchema, type PolicyDocument, type TipTapNode } from "@policy-copilot/core";
 import { readFile } from "node:fs/promises";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { DatabaseSync } from "node:sqlite";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "./app.ts";
+import { connectDatabase } from "./db/client.ts";
+import { documents } from "./db/schema.ts";
 import { createDocumentRepository } from "./repositories/documents.ts";
 import { createDocumentService } from "./services/documents.ts";
 
 const SAMPLE = new URL("../../../samples/access-control.docx", import.meta.url);
 
-let db: DatabaseSync;
+const url = process.env.TEST_DATABASE_URL;
+if (!url) throw new Error("TEST_DATABASE_URL is not set. Run `pnpm db:up` and copy .env.example.");
+
+let database: Awaited<ReturnType<typeof connectDatabase>>;
 let app: Awaited<ReturnType<typeof buildApp>>;
 
+beforeAll(async () => {
+  database = await connectDatabase(url);
+});
+afterAll(() => database.close());
+
 beforeEach(async () => {
-  db = new DatabaseSync(":memory:");
+  await database.db.delete(documents);
   app = await buildApp({
-    services: { documents: createDocumentService(createDocumentRepository(db)) },
+    services: { documents: createDocumentService(createDocumentRepository(database.db)) },
   });
 });
-
-afterEach(async () => {
-  await app.close();
-  db.close();
-});
+afterEach(() => app.close());
 
 const upload = async (bytes: Uint8Array, filename = "access-control.docx") => {
   const form = new FormData();
