@@ -1,0 +1,71 @@
+import {
+  ApiErrorSchema,
+  DocumentSummarySchema,
+  PolicyDocumentSchema,
+  SaveDocumentSchema,
+  UploadResultSchema,
+} from "@policy-copilot/core";
+import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { z } from "zod";
+import { InvalidInputError } from "../errors.ts";
+import type { DocumentService } from "../services/documents.ts";
+
+const DocumentParams = z.object({ id: z.string() });
+const errorResponses = { 400: ApiErrorSchema, 404: ApiErrorSchema };
+
+/** HTTP in and out only: parse the request, call the service, pick the status code. */
+export const documentRoutes =
+  (documents: DocumentService): FastifyPluginAsyncZod =>
+  async (app) => {
+    app.post(
+      "/documents",
+      {
+        schema: {
+          summary: "Upload a .docx policy (multipart field `file`)",
+          consumes: ["multipart/form-data"],
+          response: { 201: UploadResultSchema, 400: ApiErrorSchema, 413: ApiErrorSchema },
+        },
+      },
+      async (request, reply) => {
+        const file = await request.file();
+        if (!file)
+          throw new InvalidInputError("NO_FILE", "Attach a .docx file in the `file` field.");
+        const result = await documents.upload({
+          name: file.filename,
+          bytes: await file.toBuffer(),
+        });
+        return reply.code(201).send(result);
+      },
+    );
+
+    app.get(
+      "/documents",
+      { schema: { summary: "List documents", response: { 200: z.array(DocumentSummarySchema) } } },
+      () => documents.list(),
+    );
+
+    app.get(
+      "/documents/:id",
+      {
+        schema: {
+          summary: "Get a document",
+          params: DocumentParams,
+          response: { 200: PolicyDocumentSchema, ...errorResponses },
+        },
+      },
+      (request) => documents.get(request.params.id),
+    );
+
+    app.put(
+      "/documents/:id",
+      {
+        schema: {
+          summary: "Save a document's content; its block index is rebuilt",
+          params: DocumentParams,
+          body: SaveDocumentSchema,
+          response: { 200: PolicyDocumentSchema, ...errorResponses },
+        },
+      },
+      (request) => documents.save(request.params.id, request.body.content),
+    );
+  };

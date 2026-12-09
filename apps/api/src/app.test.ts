@@ -1,22 +1,26 @@
 import { PolicyDocumentSchema, type PolicyDocument, type TipTapNode } from "@policy-copilot/core";
 import { readFile } from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { DatabaseSync } from "node:sqlite";
 import { buildApp } from "./app.ts";
-import { openStore, type Store } from "./store.ts";
+import { createDocumentRepository } from "./repositories/documents.ts";
+import { createDocumentService } from "./services/documents.ts";
 
 const SAMPLE = new URL("../../../samples/access-control.docx", import.meta.url);
 
-let store: Store;
+let db: DatabaseSync;
 let app: Awaited<ReturnType<typeof buildApp>>;
 
 beforeEach(async () => {
-  store = openStore(":memory:");
-  app = await buildApp({ store });
+  db = new DatabaseSync(":memory:");
+  app = await buildApp({
+    services: { documents: createDocumentService(createDocumentRepository(db)) },
+  });
 });
 
 afterEach(async () => {
   await app.close();
-  store.close();
+  db.close();
 });
 
 const upload = async (bytes: Uint8Array, filename = "access-control.docx") => {

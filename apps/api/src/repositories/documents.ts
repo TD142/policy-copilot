@@ -5,7 +5,7 @@ import {
   type PolicyDocument,
   type TipTapNode,
 } from "@policy-copilot/core";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS documents (
@@ -47,9 +47,8 @@ export type NewDocument = {
   sourceName: string;
 };
 
-/** Documents in SQLite. Pass ":memory:" for a throwaway database. */
-export const openStore = (path: string) => {
-  const db = new DatabaseSync(path);
+/** SQL for the documents table. No business rules here; those live in the service. */
+export const createDocumentRepository = (db: DatabaseSync) => {
   db.exec(SCHEMA);
 
   const insert = db.prepare(
@@ -115,9 +114,7 @@ export const openStore = (path: string) => {
       );
       return result.changes ? get(id) : null;
     },
-
-    close: () => db.close(),
   };
 };
 
-export type Store = ReturnType<typeof openStore>;
+export type DocumentRepository = ReturnType<typeof createDocumentRepository>;

@@ -100,3 +100,18 @@ describe("BlockId", () => {
     ]);
   });
 });
+
+describe("WordOrderedList", () => {
+  it("renders the numbering style inline so a and A stay distinct", () => {
+    const list = (type: string) => ({
+      type: "orderedList",
+      attrs: { type },
+      content: [{ type: "listItem", content: [{ type: "paragraph" }] }],
+    });
+    open({ type: "doc", content: [list("a"), list("A"), list("1")] });
+    const styles = [...(editor?.view.dom.querySelectorAll("ol") ?? [])].map(
+      (ol) => ol.style.listStyleType,
+    );
+    expect(styles).toEqual(["lower-alpha", "upper-alpha", ""]);
+  });
+});

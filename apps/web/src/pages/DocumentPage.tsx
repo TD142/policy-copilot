@@ -1,122 +1,13 @@
 import type { PolicyDocument } from "@policy-copilot/core";
-import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
+import { ImportWarnings } from "../components/ImportWarnings.tsx";
 import { editorExtensions } from "../editor/extensions.ts";
+import { Divider, FormattingToolbar } from "../editor/FormattingToolbar.tsx";
 import { formatDateTime } from "../format.ts";
 import { useDocument, useSaveDocument } from "../queries.ts";
-
-const ToolbarButton = (props: {
-  label: string;
-  active?: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) => (
-  <button
-    type="button"
-    aria-label={props.label}
-    aria-pressed={props.active}
-    title={props.label}
-    onMouseDown={(e) => e.preventDefault()}
-    onClick={props.onClick}
-    className={`h-7 min-w-7 rounded px-1.5 text-sm ${
-      props.active ? "bg-accent-soft text-accent-strong" : "text-ink hover:bg-canvas"
-    }`}
-  >
-    {props.children}
-  </button>
-);
-
-const Divider = () => <span aria-hidden className="mx-1 h-5 w-px bg-line" />;
-
-const FormattingToolbar = ({ editor }: { editor: Editor }) => {
-  const state = useEditorState({
-    editor,
-    selector: ({ editor: e }) => ({
-      bold: e.isActive("bold"),
-      italic: e.isActive("italic"),
-      underline: e.isActive("underline"),
-      h1: e.isActive("heading", { level: 1 }),
-      h2: e.isActive("heading", { level: 2 }),
-      h3: e.isActive("heading", { level: 3 }),
-      bullets: e.isActive("bulletList"),
-      numbers: e.isActive("orderedList"),
-    }),
-  });
-  const chain = () => editor.chain().focus();
-
-  return (
-    <div role="toolbar" aria-label="Formatting" className="flex items-center gap-0.5">
-      <ToolbarButton label="Bold" active={state.bold} onClick={() => chain().toggleBold().run()}>
-        <b>B</b>
-      </ToolbarButton>
-      <ToolbarButton
-        label="Italic"
-        active={state.italic}
-        onClick={() => chain().toggleItalic().run()}
-      >
-        <i className="font-serif">I</i>
-      </ToolbarButton>
-      <ToolbarButton
-        label="Underline"
-        active={state.underline}
-        onClick={() => chain().toggleUnderline().run()}
-      >
-        <u>U</u>
-      </ToolbarButton>
-      <Divider />
-      {([1, 2, 3] as const).map((level) => (
-        <ToolbarButton
-          key={level}
-          label={`Heading ${level}`}
-          active={state[`h${level}`]}
-          onClick={() => chain().toggleHeading({ level }).run()}
-        >
-          H{level}
-        </ToolbarButton>
-      ))}
-      <Divider />
-      <ToolbarButton
-        label="Bulleted list"
-        active={state.bullets}
-        onClick={() => chain().toggleBulletList().run()}
-      >
-        •≡
-      </ToolbarButton>
-      <ToolbarButton
-        label="Numbered list"
-        active={state.numbers}
-        onClick={() => chain().toggleOrderedList().run()}
-      >
-        1≡
-      </ToolbarButton>
-    </div>
-  );
-};
-
-const ImportWarnings = ({ warnings }: { warnings: string[] }) => {
-  const [open, setOpen] = useState(true);
-  if (!open || !warnings.length) return null;
-  return (
-    <div
-      role="status"
-      className="flex items-start justify-between gap-4 rounded-md bg-warn-soft px-4 py-3 text-sm text-warn"
-    >
-      <div>
-        <p className="font-medium">Imported with some simplifications</p>
-        <ul className="mt-1 list-disc pl-5">
-          {warnings.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
-      </div>
-      <button type="button" onClick={() => setOpen(false)} className="text-xs underline">
-        Dismiss
-      </button>
-    </div>
-  );
-};
 
 const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: string[] }) => {
   const save = useSaveDocument(doc.id);
@@ -130,10 +21,12 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
     editorProps: { attributes: { "aria-label": `${doc.title}, editable document` } },
   });
 
+  // `mutate` is stable; depending on the whole mutation object would re-create this every render.
+  const { mutate, isPending } = save;
   const saveNow = useCallback(() => {
-    if (!editor || !dirty || save.isPending) return;
-    save.mutate(editor.getJSON(), { onSuccess: () => setDirty(false) });
-  }, [editor, dirty, save]);
+    if (!editor || !dirty || isPending) return;
+    mutate(editor.getJSON(), { onSuccess: () => setDirty(false) });
+  }, [editor, dirty, isPending, mutate]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

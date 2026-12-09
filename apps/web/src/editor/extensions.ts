@@ -1,5 +1,5 @@
 import { BLOCK_ID_PATTERN } from "@policy-copilot/core";
-import { Extension, Node, type Extensions } from "@tiptap/core";
+import { Extension, Node, type Attributes, type Extensions } from "@tiptap/core";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { TableKit } from "@tiptap/extension-table";
@@ -120,15 +120,22 @@ const LIST_STYLES: Record<string, string> = {
   I: "upper-roman",
 };
 
-/** Renders Word's numbering format inline: CSS matches `<ol type>` case-insensitively, so a
- *  stylesheet cannot tell "a" from "A". */
+/** Renders Word's numbering format inline as well as `type`: CSS matches `<ol type>`
+ *  case-insensitively, so a stylesheet cannot tell "a" from "A". Parsing is unchanged. */
 const WordOrderedList = OrderedList.extend({
-  renderHTML({ node, HTMLAttributes }) {
-    const listStyle = LIST_STYLES[String(node.attrs.type)];
-    const rendered = this.parent?.({ node, HTMLAttributes }) ?? ["ol", HTMLAttributes, 0];
-    if (!listStyle || !Array.isArray(rendered)) return rendered;
-    const [tag, attrs, ...rest] = rendered as [string, Record<string, unknown>, ...unknown[]];
-    return [tag, { ...attrs, style: `list-style-type: ${listStyle}` }, ...rest] as typeof rendered;
+  addAttributes() {
+    const parent: Attributes = this.parent?.() ?? {};
+    return {
+      ...parent,
+      type: {
+        ...parent.type,
+        renderHTML: ({ type }: Record<string, unknown>) => {
+          if (typeof type !== "string") return {};
+          const listStyle = LIST_STYLES[type];
+          return listStyle ? { type, style: `list-style-type: ${listStyle}` } : { type };
+        },
+      },
+    };
   },
 });
 
