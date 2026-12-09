@@ -4,7 +4,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { buildApp } from "./app.ts";
 import { connectDatabase } from "./db/client.ts";
 import { documents } from "./db/schema.ts";
+import { createAnalysisRepository } from "./repositories/analyses.ts";
 import { createDocumentRepository } from "./repositories/documents.ts";
+import { createAnalysisService } from "./services/analyses.ts";
 import { createDocumentService } from "./services/documents.ts";
 
 const SAMPLE = new URL("../../../samples/access-control.docx", import.meta.url);
@@ -22,8 +24,21 @@ afterAll(() => database.close());
 
 beforeEach(async () => {
   await database.db.delete(documents);
+  const documentRepository = createDocumentRepository(database.db);
+  // These tests never analyse; the analyse route's own tests supply a fake analyser.
+  const analyser = {
+    model: "unused",
+    analyse: () => Promise.reject(new Error("No model calls in these tests.")),
+  };
   app = await buildApp({
-    services: { documents: createDocumentService(createDocumentRepository(database.db)) },
+    services: {
+      documents: createDocumentService(documentRepository),
+      analyses: createAnalysisService({
+        documents: documentRepository,
+        analyses: createAnalysisRepository(database.db),
+        analyser,
+      }),
+    },
   });
 });
 afterEach(() => app.close());

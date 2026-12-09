@@ -117,15 +117,17 @@ the JSON, plus a test that ids are sequential and unique.
 
 ## 7. LLM layer (`packages/llm`)
 
-- Anthropic TypeScript SDK; model id from env (`ANTHROPIC_MODEL`, default the current Sonnet).
-- Structured output via **a single tool** whose input schema is the analysis shape (Zod →
-  JSON Schema); force `tool_choice` to that tool.
+- Anthropic TypeScript SDK; model id from env (`ANTHROPIC_MODEL`, default `claude-sonnet-5-5`).
+- Structured output via **structured outputs** (`output_config.format` from the Zod schema,
+  `messages.parse`). Forced `tool_choice` is rejected by current models, so it is not used.
+  Server-side refusal fallbacks on; refusal / truncation / unparseable output → `ANALYSIS_FAILED`.
 - Prompt inputs: the `blocks` index (id + text, chunked by section if long) and the list of
   framework control ids + titles. Instructions: cite only given block ids; use only given
   control ids; prefer fewer, well-cited mappings; British English.
 - Then `core/grounding.ts` validates: unknown control id → drop; any unknown citation → drop
   the mapping; empty citations → drop. Count drops.
-- Cache by document content hash + model + prompt version to avoid repeat cost.
+- Cache by document content hash + model + prompt version to avoid repeat cost (stored in
+  `analyses`); the static instructions + control list are also prompt-cached.
 
 ## 8. API (`apps/api`)
 

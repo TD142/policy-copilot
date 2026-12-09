@@ -1,0 +1,54 @@
+import type { Analysis, Gap, Mapping } from "@policy-copilot/core";
+import { and, eq } from "drizzle-orm";
+import type { Database } from "../db/client.ts";
+import { analyses } from "../db/schema.ts";
+
+export type NewAnalysis = {
+  documentId: string;
+  cacheKey: string;
+  mappings: Mapping[];
+  gaps: Gap[];
+  dropped: number;
+  model: string;
+};
+
+const analysisColumns = {
+  documentId: analyses.documentId,
+  mappings: analyses.mappings,
+  gaps: analyses.gaps,
+  dropped: analyses.dropped,
+  model: analyses.model,
+  createdAt: analyses.createdAt,
+};
+
+const withIsoDate = <T extends { createdAt: Date }>(row: T) => ({
+  ...row,
+  createdAt: row.createdAt.toISOString(),
+});
+
+/** Stored, already-grounded analyses, looked up by document and cache key. */
+export const createAnalysisRepository = (db: Database) => ({
+  find: async (documentId: string, cacheKey: string): Promise<Analysis | null> => {
+    const [row] = await db
+      .select(analysisColumns)
+      .from(analyses)
+      .where(and(eq(analyses.documentId, documentId), eq(analyses.cacheKey, cacheKey)));
+    return row ? withIsoDate(row) : null;
+  },
+
+  /** Two concurrent requests for the same analysis both store it; the second one wins. */
+  save: async (analysis: NewAnalysis): Promise<Analysis> => {
+    const [row] = await db
+      .insert(analyses)
+      .values(analysis)
+      .onConflictDoUpdate({
+        target: [analyses.documentId, analyses.cacheKey],
+        set: { ...analysis, createdAt: new Date() },
+      })
+      .returning(analysisColumns);
+    if (!row) throw new Error("Insert returned no row.");
+    return withIsoDate(row);
+  },
+});
+
+export type AnalysisRepository = ReturnType<typeof createAnalysisRepository>;

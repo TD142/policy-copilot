@@ -2,6 +2,7 @@ import multipart from "@fastify/multipart";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import type { ApiError } from "@policy-copilot/core";
+import { AnalysisFailedError } from "@policy-copilot/llm";
 import Fastify, { type FastifyError } from "fastify";
 import {
   hasZodFastifySchemaValidationErrors,
@@ -11,15 +12,17 @@ import {
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import { InvalidInputError, NotFoundError } from "./errors.ts";
+import { analysisRoutes } from "./routes/analyses.ts";
 import { documentRoutes } from "./routes/documents.ts";
 import { frameworkRoutes } from "./routes/framework.ts";
+import type { AnalysisService } from "./services/analyses.ts";
 import type { DocumentService } from "./services/documents.ts";
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 const apiError = (code: string, message: string): ApiError => ({ error: { code, message } });
 
-export type Services = { documents: DocumentService };
+export type Services = { documents: DocumentService; analyses: AnalysisService };
 
 export const buildApp = async ({
   services,
@@ -50,6 +53,10 @@ export const buildApp = async ({
     if (error instanceof NotFoundError) {
       return reply.code(404).send(apiError("NOT_FOUND", error.message));
     }
+    if (error instanceof AnalysisFailedError) {
+      request.log.warn(error);
+      return reply.code(502).send(apiError("ANALYSIS_FAILED", error.message));
+    }
     if (error.statusCode && error.statusCode < 500) {
       return reply.code(error.statusCode).send(apiError(error.code, error.message));
     }
@@ -62,6 +69,7 @@ export const buildApp = async ({
   );
 
   await app.register(documentRoutes(services.documents));
+  await app.register(analysisRoutes(services.analyses));
   await app.register(frameworkRoutes);
 
   return app;

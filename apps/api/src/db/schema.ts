@@ -1,5 +1,14 @@
-import type { Block, TipTapNode } from "@policy-copilot/core";
-import { customType, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { Block, Gap, Mapping, TipTapNode } from "@policy-copilot/core";
+import {
+  customType,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
   dataType: () => "bytea",
@@ -21,3 +30,21 @@ export const documents = pgTable("documents", {
   sourceName: text("source_name").notNull(),
   ...timestamps,
 });
+
+export const analyses = pgTable(
+  "analyses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    documentId: uuid("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    /** Hash of the analysed text, model and prompt version; see analysisCacheKey. */
+    cacheKey: text("cache_key").notNull(),
+    mappings: jsonb("mappings").$type<Mapping[]>().notNull(),
+    gaps: jsonb("gaps").$type<Gap[]>().notNull(),
+    dropped: integer("dropped").notNull(),
+    model: text("model").notNull(),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [unique().on(t.documentId, t.cacheKey)],
+);
