@@ -1,14 +1,20 @@
+import { AnalysisSchema, ApiErrorSchema } from "@policy-copilot/core";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { z } from "zod";
 import type { AnalysisService } from "../services/analyses.ts";
 
-/**
- * TODO(Tom): POST /documents/:id/analyse → Analysis (SPEC §8), plus its tests.
- * Call `analyses.analyse(id)`. Errors it can throw, already mapped in app.ts:
- * NotFoundError → 404, AnalysisFailedError → 502. Tests can pass a fake `analyser` to
- * createAnalysisService so no real model calls run.
- */
 export const analysisRoutes =
   (analyses: AnalysisService): FastifyPluginAsyncZod =>
-  async () => {
-    void analyses;
+  async (app) => {
+    app.post(
+      "/documents/:id/analyse",
+      {
+        schema: {
+          summary: "Map a document to Annex A controls (reuses a stored result if unchanged)",
+          params: z.object({ id: z.string() }),
+          response: { 200: AnalysisSchema, 404: ApiErrorSchema, 502: ApiErrorSchema },
+        },
+      },
+      (request) => analyses.analyse(request.params.id),
+    );
   };

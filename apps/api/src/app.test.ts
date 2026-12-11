@@ -1,6 +1,12 @@
-import { PolicyDocumentSchema, type PolicyDocument, type TipTapNode } from "@policy-copilot/core";
+import {
+  PolicyDocumentSchema,
+  type ModelAnalysis,
+  type PolicyDocument,
+  type TipTapNode,
+} from "@policy-copilot/core";
 import { readFile } from "node:fs/promises";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { AnalysisFailedError, type AnalysisInput } from "@policy-copilot/llm";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.ts";
 import { connectDatabase } from "./db/client.ts";
 import { documents } from "./db/schema.ts";
@@ -17,6 +23,10 @@ if (!url) throw new Error("TEST_DATABASE_URL is not set. Run `pnpm db:up` and co
 let database: Awaited<ReturnType<typeof connectDatabase>>;
 let app: Awaited<ReturnType<typeof buildApp>>;
 
+// Stands in for the model. Fails by default; the analyse tests give it an answer.
+const analyse =
+  vi.fn<(input: AnalysisInput) => Promise<{ analysis: ModelAnalysis; model: string }>>();
+
 beforeAll(async () => {
   database = await connectDatabase(url);
 });
@@ -25,11 +35,8 @@ afterAll(() => database.close());
 beforeEach(async () => {
   await database.db.delete(documents);
   const documentRepository = createDocumentRepository(database.db);
-  // These tests never analyse; the analyse route's own tests supply a fake analyser.
-  const analyser = {
-    model: "unused",
-    analyse: () => Promise.reject(new Error("No model calls in these tests.")),
-  };
+  analyse.mockReset().mockRejectedValue(new Error("No model calls in these tests."));
+  const analyser = { model: "fake-model", analyse };
   app = await buildApp({
     services: {
       documents: createDocumentService(documentRepository),
@@ -187,6 +194,72 @@ describe("PUT /documents/:id", () => {
   });
 });
 
+describe("POST /documents/:id/analyse", () => {
+  const answer: ModelAnalysis = {
+    mappings: [
+      {
+        controlId: "A.5.15",
+        coverage: "covered",
+        rationale: "Sets the access control rules.",
+        citations: ["b-002"],
+      },
+      { controlId: "A.5.99", coverage: "partial", rationale: "Invented.", citations: ["b-002"] },
+    ],
+    gaps: [{ controlId: "A.8.24", reason: "No cryptography rules." }],
+  };
+
+  const analyseDoc = (id: string) =>
+    app.inject({ method: "POST", url: `/documents/${id}/analyse` });
+
+  it("returns the grounded analysis, with invented suggestions dropped", async () => {
+    analyse.mockResolvedValue({ analysis: answer, model: "fake-model" });
+    const doc = await uploadSample();
+
+    const response = await analyseDoc(doc.id);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      documentId: doc.id,
+      mappings: [answer.mappings[0]],
+      gaps: answer.gaps,
+      dropped: 1,
+      model: "fake-model",
+      createdAt: expect.any(String),
+    });
+    expect(analyse).toHaveBeenCalledWith({ title: doc.title, blocks: doc.blocks });
+  });
+
+  it("reuses the stored analysis when the text has not changed", async () => {
+    analyse.mockResolvedValue({ analysis: answer, model: "fake-model" });
+    const doc = await uploadSample();
+
+    const first = await analyseDoc(doc.id);
+    const second = await analyseDoc(doc.id);
+
+    expect(second.json()).toEqual(first.json());
+    expect(analyse).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns 404 for an unknown document without calling the model", async () => {
+    const response = await analyseDoc("nope");
+    expect(response.statusCode).toBe(404);
+    expect(response.json().error.code).toBe("NOT_FOUND");
+    expect(analyse).not.toHaveBeenCalled();
+  });
+
+  it("returns 502 when the model cannot produce an analysis", async () => {
+    analyse.mockRejectedValue(new AnalysisFailedError("The model declined."));
+    const doc = await uploadSample();
+
+    const response = await analyseDoc(doc.id);
+
+    expect(response.statusCode).toBe(502);
+    expect(response.json()).toEqual({
+      error: { code: "ANALYSIS_FAILED", message: "The model declined." },
+    });
+  });
+});
+
 describe("GET /framework", () => {
   it("returns the 93 Annex A controls", async () => {
     const response = await app.inject({ method: "GET", url: "/framework" });
@@ -210,7 +283,12 @@ describe("unknown routes and docs", () => {
     const response = await app.inject({ method: "GET", url: "/docs/json" });
     expect(response.statusCode).toBe(200);
     expect(Object.keys(response.json().paths)).toEqual(
-      expect.arrayContaining(["/documents", "/documents/{id}", "/framework"]),
+      expect.arrayContaining([
+        "/documents",
+        "/documents/{id}",
+        "/documents/{id}/analyse",
+        "/framework",
+      ]),
     );
   });
 });

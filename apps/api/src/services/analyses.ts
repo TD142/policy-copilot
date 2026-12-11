@@ -1,5 +1,5 @@
-import { ground } from "@policy-copilot/core";
-import { analysisCacheKey, type Analyser } from "@policy-copilot/llm";
+import { ground, type ModelAnalysis } from "@policy-copilot/core";
+import { analysisCacheKey, type AnalysisInput } from "@policy-copilot/llm";
 import { NotFoundError } from "../errors.ts";
 import type { AnalysisRepository } from "../repositories/analyses.ts";
 import type { DocumentRepository } from "../repositories/documents.ts";
@@ -11,7 +11,10 @@ import type { DocumentRepository } from "../repositories/documents.ts";
 export const createAnalysisService = (deps: {
   documents: DocumentRepository;
   analyses: AnalysisRepository;
-  analyser: Pick<Analyser, "model" | "analyse">;
+  analyser: {
+    model: string;
+    analyse: (input: AnalysisInput) => Promise<{ analysis: ModelAnalysis; model: string }>;
+  };
 }) => ({
   analyse: async (documentId: string) => {
     const doc = await deps.documents.get(documentId);
