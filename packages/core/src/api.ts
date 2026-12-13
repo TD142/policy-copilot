@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PolicyDocumentSchema, TipTapNodeSchema } from "./schemas.ts";
+import { AnalysisSchema, PolicyDocumentSchema, TipTapNodeSchema } from "./schemas.ts";
 
 export const DocumentSummarySchema = PolicyDocumentSchema.pick({
   id: true,
@@ -18,6 +18,13 @@ export type UploadResult = z.infer<typeof UploadResultSchema>;
 
 export const SaveDocumentSchema = z.object({ content: TipTapNodeSchema });
 export type SaveDocument = z.infer<typeof SaveDocumentSchema>;
+
+/** The most recent analysis, and whether it was made from the document's current text. */
+export const LatestAnalysisSchema = z.object({
+  analysis: AnalysisSchema.nullable(),
+  current: z.boolean(),
+});
+export type LatestAnalysis = z.infer<typeof LatestAnalysisSchema>;
 
 export const ApiErrorSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),

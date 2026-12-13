@@ -1,5 +1,8 @@
 import {
+  AnalysisSchema,
   ApiErrorSchema,
+  ControlSchema,
+  LatestAnalysisSchema,
   DocumentSummarySchema,
   PolicyDocumentSchema,
   UploadResultSchema,
@@ -47,4 +50,11 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content }),
     }),
+
+  getFramework: () => request("/framework", z.array(ControlSchema)),
+
+  getLatestAnalysis: (id: string) => request(`/documents/${id}/analysis`, LatestAnalysisSchema),
+
+  analyseDocument: (id: string) =>
+    request(`/documents/${id}/analyse`, AnalysisSchema, { method: "POST" }),
 };

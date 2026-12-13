@@ -2,6 +2,7 @@ import type { PolicyDocument } from "@policy-copilot/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
+import { AnalysisPanel } from "../components/AnalysisPanel.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
 import { ImportWarnings } from "../components/ImportWarnings.tsx";
 import { editorExtensions } from "../editor/extensions.ts";
@@ -27,6 +28,12 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
     if (!editor || !dirty || isPending) return;
     mutate(editor.getJSON(), { onSuccess: () => setDirty(false) });
   }, [editor, dirty, isPending, mutate]);
+
+  const saveIfDirty = async () => {
+    if (!editor || !dirty) return;
+    await save.mutateAsync(editor.getJSON());
+    setDirty(false);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -87,12 +94,27 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
         </div>
       </div>
 
-      <div className="mx-auto w-fit space-y-4 py-8">
-        <ImportWarnings warnings={warnings} />
-        {save.isError && <ErrorNotice error={save.error} />}
-        <div className={`doc-page ${showIds ? "show-block-ids" : ""}`}>
-          <EditorContent editor={editor} />
-        </div>
+      <div className="flex items-start">
+        <main className="min-w-0 flex-1 overflow-x-auto">
+          <div className="mx-auto w-fit space-y-4 px-6 py-8">
+            <ImportWarnings warnings={warnings} />
+            {save.isError && <ErrorNotice error={save.error} />}
+            <div className={`doc-page ${showIds ? "show-block-ids" : ""}`}>
+              <EditorContent editor={editor} />
+            </div>
+          </div>
+        </main>
+        <aside
+          aria-label="ISO 27001 mapping"
+          className="sticky top-12 h-[calc(100vh-3rem)] w-[380px] shrink-0 overflow-y-auto border-l border-line bg-surface"
+        >
+          <AnalysisPanel
+            documentId={doc.id}
+            blocks={doc.blocks}
+            editor={editor}
+            saveIfDirty={saveIfDirty}
+          />
+        </aside>
       </div>
     </>
   );

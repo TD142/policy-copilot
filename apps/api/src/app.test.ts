@@ -247,6 +247,31 @@ describe("POST /documents/:id/analyse", () => {
     expect(analyse).not.toHaveBeenCalled();
   });
 
+  it("reports the latest analysis and whether the text has changed since", async () => {
+    analyse.mockResolvedValue({ analysis: answer, model: "fake-model" });
+    const doc = await uploadSample();
+    const latest = () => app.inject({ method: "GET", url: `/documents/${doc.id}/analysis` });
+
+    expect((await latest()).json()).toEqual({ analysis: null, current: false });
+
+    const analysed = (await analyseDoc(doc.id)).json();
+    expect((await latest()).json()).toEqual({ analysis: analysed, current: true });
+
+    const content: TipTapNode = {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          attrs: { blockId: "b-001" },
+          content: [{ type: "text", text: "New" }],
+        },
+      ],
+    };
+    await app.inject({ method: "PUT", url: `/documents/${doc.id}`, payload: { content } });
+    expect((await latest()).json()).toEqual({ analysis: analysed, current: false });
+    expect(analyse).toHaveBeenCalledTimes(1);
+  });
+
   it("returns 502 when the model cannot produce an analysis", async () => {
     analyse.mockRejectedValue(new AnalysisFailedError("The model declined."));
     const doc = await uploadSample();

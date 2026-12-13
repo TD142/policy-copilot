@@ -147,3 +147,11 @@
 .show-block-ids li [data-block-id]::before {
   display: none;
 }
+
+/* The paragraph a citation points at, briefly. */
+.doc-page .citation-highlight {
+  background: var(--color-accent-soft);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  border-radius: 2px;
+  transition: background-color 0.3s;
+}

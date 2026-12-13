@@ -1,10 +1,12 @@
-import type { PolicyDocument, TipTapNode } from "@policy-copilot/core";
+import type { Analysis, LatestAnalysis, PolicyDocument, TipTapNode } from "@policy-copilot/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api.ts";
 
 const keys = {
   documents: ["documents"] as const,
   document: (id: string) => ["documents", id] as const,
+  analysis: (id: string) => ["documents", id, "analysis"] as const,
+  framework: ["framework"] as const,
 };
 
 export const useDocuments = () =>
@@ -30,7 +32,28 @@ export const useSaveDocument = (id: string) => {
     mutationFn: (content: TipTapNode) => api.saveDocument(id, content),
     onSuccess: (saved: PolicyDocument) => {
       queryClient.setQueryData(keys.document(id), saved);
-      return queryClient.invalidateQueries({ queryKey: keys.documents, exact: true });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.documents, exact: true }),
+        // The text may have changed, which makes the stored analysis stale.
+        queryClient.invalidateQueries({ queryKey: keys.analysis(id) }),
+      ]);
+    },
+  });
+};
+
+/** The framework never changes while the app is open. */
+export const useFramework = () =>
+  useQuery({ queryKey: keys.framework, queryFn: api.getFramework, staleTime: Infinity });
+
+export const useLatestAnalysis = (id: string) =>
+  useQuery({ queryKey: keys.analysis(id), queryFn: () => api.getLatestAnalysis(id) });
+
+export const useAnalyseDocument = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.analyseDocument(id),
+    onSuccess: (analysis: Analysis) => {
+      queryClient.setQueryData<LatestAnalysis>(keys.analysis(id), { analysis, current: true });
     },
   });
 };

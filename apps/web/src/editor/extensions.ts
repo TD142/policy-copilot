@@ -5,6 +5,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { TableKit } from "@tiptap/extension-table";
 import { OrderedList } from "@tiptap/extension-list";
 import StarterKit from "@tiptap/starter-kit";
+import { CitationHighlight } from "./citations.ts";
 
 const BLOCK_TYPES = ["paragraph", "heading"];
 
@@ -146,4 +147,5 @@ export const editorExtensions: Extensions = [
   BlockId,
   WordParagraphProps,
   PageBreak,
+  CitationHighlight,
 ];

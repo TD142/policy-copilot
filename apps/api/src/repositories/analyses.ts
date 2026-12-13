@@ -1,5 +1,5 @@
 import type { Analysis, Gap, Mapping } from "@policy-copilot/core";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Database } from "../db/client.ts";
 import { analyses } from "../db/schema.ts";
 
@@ -33,6 +33,16 @@ export const createAnalysisRepository = (db: Database) => ({
       .select(analysisColumns)
       .from(analyses)
       .where(and(eq(analyses.documentId, documentId), eq(analyses.cacheKey, cacheKey)));
+    return row ? withIsoDate(row) : null;
+  },
+
+  latest: async (documentId: string): Promise<Analysis | null> => {
+    const [row] = await db
+      .select(analysisColumns)
+      .from(analyses)
+      .where(eq(analyses.documentId, documentId))
+      .orderBy(desc(analyses.createdAt))
+      .limit(1);
     return row ? withIsoDate(row) : null;
   },
 
