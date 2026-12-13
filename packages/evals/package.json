@@ -1,0 +1,16 @@
+{
+  "name": "@policy-copilot/evals",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "evals": "node --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning scripts/run.ts"
+  },
+  "dependencies": {
+    "@policy-copilot/core": "workspace:*",
+    "@policy-copilot/importer": "workspace:*",
+    "@policy-copilot/llm": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

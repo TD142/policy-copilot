@@ -35,3 +35,35 @@ jobs:
       - run: pnpm test
       - name: Migrations match the schema
         run: pnpm db:generate && test -z "$(git status --porcelain apps/api/drizzle)"
+
+  # Calls the real model, so only on main and only once AWS credentials are set as secrets.
+  evals:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.EVALS_AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.EVALS_AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: eu-west-2
+    steps:
+      - name: Skip without credentials
+        if: env.AWS_ACCESS_KEY_ID == ''
+        run: echo "::notice::EVALS_AWS_* secrets are not set; skipping evals."
+      - uses: actions/checkout@v7
+        if: env.AWS_ACCESS_KEY_ID != ''
+      - uses: pnpm/action-setup@v6
+        if: env.AWS_ACCESS_KEY_ID != ''
+      - uses: actions/setup-node@v7
+        if: env.AWS_ACCESS_KEY_ID != ''
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: env.AWS_ACCESS_KEY_ID != ''
+      - run: pnpm -s evals
+        if: env.AWS_ACCESS_KEY_ID != ''
+      - uses: actions/upload-artifact@v4
+        if: always() && env.AWS_ACCESS_KEY_ID != ''
+        with:
+          name: eval-report
+          path: packages/evals/report.md

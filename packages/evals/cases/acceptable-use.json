@@ -1,0 +1,50 @@
+{
+  "sample": "acceptable-use",
+  "expected": [
+    {
+      "controlId": "A.5.10",
+      "mustCiteAnyOf": ["b-004", "b-006", "b-011", "b-021"]
+    },
+    {
+      "controlId": "A.8.1",
+      "mustCiteAnyOf": ["b-007", "b-008", "b-009", "b-010"]
+    },
+    {
+      "controlId": "A.6.7",
+      "mustCiteAnyOf": ["b-013", "b-014", "b-015", "b-016"]
+    },
+    {
+      "controlId": "A.7.7",
+      "mustCiteAnyOf": ["b-009", "b-024"]
+    },
+    {
+      "controlId": "A.5.12",
+      "mustCiteAnyOf": ["b-023"]
+    },
+    {
+      "controlId": "A.6.8",
+      "mustCiteAnyOf": ["b-020"]
+    },
+    {
+      "controlId": "A.8.7",
+      "mustCiteAnyOf": ["b-008"]
+    }
+  ],
+  "acceptable": [
+    "A.5.1",
+    "A.5.13",
+    "A.5.14",
+    "A.5.34",
+    "A.6.2",
+    "A.6.4",
+    "A.7.9",
+    "A.7.10",
+    "A.8.8",
+    "A.8.12",
+    "A.8.16",
+    "A.8.19",
+    "A.8.20",
+    "A.8.24"
+  ],
+  "mustNotMap": ["A.5.3", "A.5.19", "A.7.1", "A.8.13", "A.8.25"]
+}

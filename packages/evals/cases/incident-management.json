@@ -1,0 +1,46 @@
+{
+  "sample": "incident-management",
+  "expected": [
+    {
+      "controlId": "A.5.24",
+      "mustCiteAnyOf": ["b-004", "b-008"]
+    },
+    {
+      "controlId": "A.5.25",
+      "mustCiteAnyOf": ["b-006", "b-012"]
+    },
+    {
+      "controlId": "A.5.26",
+      "mustCiteAnyOf": ["b-026", "b-031", "b-032"]
+    },
+    {
+      "controlId": "A.5.27",
+      "mustCiteAnyOf": ["b-034"]
+    },
+    {
+      "controlId": "A.5.28",
+      "mustCiteAnyOf": ["b-010", "b-027", "b-028", "b-029", "b-030"]
+    },
+    {
+      "controlId": "A.6.8",
+      "mustCiteAnyOf": ["b-010"]
+    },
+    {
+      "controlId": "A.5.5",
+      "mustCiteAnyOf": ["b-032"]
+    }
+  ],
+  "acceptable": [
+    "A.5.1",
+    "A.5.2",
+    "A.5.29",
+    "A.5.31",
+    "A.5.33",
+    "A.5.34",
+    "A.6.3",
+    "A.8.13",
+    "A.8.15",
+    "A.8.16"
+  ],
+  "mustNotMap": ["A.5.12", "A.5.21", "A.7.7", "A.8.4", "A.8.28"]
+}

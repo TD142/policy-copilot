@@ -1,0 +1,38 @@
+{
+  "sample": "supplier-security",
+  "expected": [
+    {
+      "controlId": "A.5.19",
+      "mustCiteAnyOf": ["b-004", "b-006", "b-024"]
+    },
+    {
+      "controlId": "A.5.20",
+      "mustCiteAnyOf": ["b-026", "b-027", "b-028", "b-029", "b-030", "b-031"]
+    },
+    {
+      "controlId": "A.5.21",
+      "mustCiteAnyOf": ["b-033"]
+    },
+    {
+      "controlId": "A.5.22",
+      "mustCiteAnyOf": ["b-041", "b-043"]
+    },
+    {
+      "controlId": "A.5.23",
+      "mustCiteAnyOf": ["b-035", "b-036", "b-037", "b-038"]
+    }
+  ],
+  "acceptable": [
+    "A.5.1",
+    "A.5.11",
+    "A.5.14",
+    "A.5.18",
+    "A.5.31",
+    "A.5.34",
+    "A.5.35",
+    "A.6.6",
+    "A.8.10",
+    "A.8.30"
+  ],
+  "mustNotMap": ["A.6.1", "A.7.2", "A.7.7", "A.8.5", "A.8.7"]
+}

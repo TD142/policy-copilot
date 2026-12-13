@@ -1,0 +1,46 @@
+{
+  "sample": "access-control",
+  "expected": [
+    {
+      "controlId": "A.5.15",
+      "mustCiteAnyOf": ["b-004", "b-008"]
+    },
+    {
+      "controlId": "A.5.16",
+      "mustCiteAnyOf": ["b-009", "b-013"]
+    },
+    {
+      "controlId": "A.5.17",
+      "mustCiteAnyOf": ["b-023", "b-024"]
+    },
+    {
+      "controlId": "A.5.18",
+      "mustCiteAnyOf": ["b-013", "b-015", "b-017", "b-028"]
+    },
+    {
+      "controlId": "A.8.2",
+      "mustCiteAnyOf": ["b-026"]
+    },
+    {
+      "controlId": "A.8.5",
+      "mustCiteAnyOf": ["b-019", "b-020", "b-021", "b-022"]
+    },
+    {
+      "controlId": "A.5.3",
+      "mustCiteAnyOf": ["b-010"]
+    }
+  ],
+  "acceptable": [
+    "A.5.1",
+    "A.5.2",
+    "A.5.11",
+    "A.5.36",
+    "A.6.1",
+    "A.6.4",
+    "A.6.5",
+    "A.8.3",
+    "A.8.4",
+    "A.8.15"
+  ],
+  "mustNotMap": ["A.5.23", "A.5.26", "A.7.11", "A.8.13", "A.8.24"]
+}

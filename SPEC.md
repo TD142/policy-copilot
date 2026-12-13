@@ -201,9 +201,12 @@ Goal: what the editor shows is what Word shows, and what is exported is what the
   - **precision / recall** of control ids vs labels;
   - **citation hit rate**: for each expected mapping, did it cite one of `mustCiteAnyOf`;
   - optional **LLM-judge** score (1–5) on rationale quality, with the judge prompt in repo.
-- Output `evals/report.md` (table per sample + totals). CI fails if recall < 0.7, precision
+- Labels also list `acceptable` controls (fine to map, not required); anything else mapped
+  counts against precision. Each sample runs 3 times (`EVAL_RUNS`); figures are means.
+- Output `packages/evals/report.md` (table per sample + totals). CI fails if recall < 0.7, precision
   < 0.7 or post-grounding citation validity < 1.0 (tune after first runs).
-- CI runs evals only on `main` and when AWS credentials for Bedrock exist as CI secrets; unit tests always.
+- CI runs evals only on `main` and when `EVALS_AWS_*` secrets (Bedrock-only IAM user) exist;
+  unit tests always.
 
 ## 12. Milestones (each ends with something runnable + committed)
 
