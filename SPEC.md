@@ -31,11 +31,9 @@ apps/web  (Vite + React + TS)
 apps/api  (Fastify + TS)
   ├─ packages/importer   .docx → TipTap JSON (+ block ids)
   ├─ packages/core       domain types, framework data, grounding/validation
-  ├─ packages/llm        Anthropic SDK wrapper, structured output via tool use
-  └─ Postgres (documents, analyses)   — SQLite acceptable for v1 if it saves time
-
-packages/mcp  (MCP server, official TS SDK, stdio transport)
-  └─ same core + importer + llm; reads documents from the API's DB or a local folder
+  ├─ packages/llm        Claude on Bedrock, structured outputs
+  ├─ routes → services → repositories (Drizzle) → Postgres (documents, analyses)
+  └─ MCP server (second entry point, stdio) → the same services
 
 packages/evals  (Vitest)
   └─ golden cases → run analysis → score → markdown report → CI threshold
@@ -47,12 +45,11 @@ packages/evals  (Vitest)
 policy-copilot/
   apps/
     web/            Vite React app
-    api/            Fastify server
+    api/            Fastify server + MCP server (src/mcp)
   packages/
     core/           types, framework JSON, grounding.ts
     importer/       docx → tiptap
     llm/            prompts, structured-output calls
-    mcp/            MCP server
     evals/          cases/, run.ts, report
   samples/          3–4 sample policies (.docx) written for this repo
   .github/workflows/ci.yml
@@ -147,16 +144,17 @@ the JSON, plus a test that ids are sequential and unique.
 Validation with Zod (fastify-type-provider-zod). Errors as `{ error: { code, message } }`.
 **Tom hand-writes `POST /documents/:id/analyse` and its tests** (see CLAUDE.md).
 
-## 9. MCP server (`packages/mcp`)
+## 9. MCP server (`apps/api/src/mcp`)
 
-Official `@modelcontextprotocol/sdk`, stdio transport, runnable via `pnpm mcp`.
-Tools (names use dots):
-- `policy.list` — documents (id, title).
-- `policy.sections` — `{ documentId }` → headings with block ids and child block counts.
-- `policy.search` — `{ documentId, query }` → matching blocks (id + text), case-insensitive.
-- `controls.list` — `{ theme? }` → framework controls.
-- `controls.map` — `{ documentId }` → runs the grounded analysis, returns `Analysis`.
-Each tool has a precise description; inputs validated with Zod; read-only.
+Official `@modelcontextprotocol/sdk`, stdio transport, runnable via `pnpm -s mcp`. Lives in
+`apps/api` as a second entry point so it reuses the same services as the HTTP routes.
+Tools (underscores, not dots: Claude's API rejects dots in tool names):
+- `policy_list` — documents (id, title).
+- `policy_sections` — `{ documentId }` → headings with block ids and child block counts.
+- `policy_search` — `{ documentId, query }` → matching blocks (id + text), case-insensitive.
+- `controls_list` — `{ theme? }` → framework controls.
+- `controls_map` — `{ documentId }` → runs the grounded analysis, returns `Analysis`.
+Each tool has a precise description; inputs validated with Zod; structured output schemas.
 README section: how to add it to Claude Desktop config, with a screenshot.
 
 ## 10. Web (`apps/web`)

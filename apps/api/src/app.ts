@@ -15,14 +15,11 @@ import { InvalidInputError, NotFoundError } from "./errors.ts";
 import { analysisRoutes } from "./routes/analyses.ts";
 import { documentRoutes } from "./routes/documents.ts";
 import { frameworkRoutes } from "./routes/framework.ts";
-import type { AnalysisService } from "./services/analyses.ts";
-import type { DocumentService } from "./services/documents.ts";
+import type { Services } from "./services/index.ts";
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 const apiError = (code: string, message: string): ApiError => ({ error: { code, message } });
-
-export type Services = { documents: DocumentService; analyses: AnalysisService };
 
 export const buildApp = async ({
   services,

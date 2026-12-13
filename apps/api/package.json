@@ -6,12 +6,14 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning src/server.ts",
     "typecheck": "tsc",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "mcp": "node --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning src/mcp.ts"
   },
   "dependencies": {
     "@fastify/multipart": "^10.1.9",
     "@fastify/swagger": "^9.9.5",
     "@fastify/swagger-ui": "^6.1.5",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@policy-copilot/core": "workspace:*",
     "@policy-copilot/importer": "workspace:*",
     "@policy-copilot/llm": "workspace:*",

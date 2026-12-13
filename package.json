@@ -15,7 +15,8 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:generate": "pnpm --filter @policy-copilot/api db:generate",
-    "analyse:sample": "pnpm --filter @policy-copilot/llm analyse:sample"
+    "analyse:sample": "pnpm --filter @policy-copilot/llm analyse:sample",
+    "mcp": "pnpm --filter @policy-copilot/api mcp"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
