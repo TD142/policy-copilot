@@ -48,6 +48,10 @@ export const useFramework = () =>
 export const useLatestAnalysis = (id: string) =>
   useQuery({ queryKey: keys.analysis(id), queryFn: () => api.getLatestAnalysis(id) });
 
+/** One per control: each gap or mapping in the panel drafts its own suggestion. */
+export const useSuggest = (id: string, controlId: string) =>
+  useMutation({ mutationFn: () => api.suggest(id, controlId) });
+
 export const useAnalyseDocument = (id: string) => {
   const queryClient = useQueryClient();
   return useMutation({

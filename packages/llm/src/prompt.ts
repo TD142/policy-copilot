@@ -1,4 +1,4 @@
-import type { Block, Control } from "@policy-copilot/core";
+import type { Block, Control, Mapping } from "@policy-copilot/core";
 
 /** Bump when the prompt changes so cached analyses from the old prompt are not reused. */
 export const PROMPT_VERSION = 1;
@@ -27,3 +27,34 @@ export const buildUserMessage = (title: string, blocks: readonly Block[]) =>
   `Policy: ${title}
 
 ${blocks.map((b) => `[${b.id}] (${b.type}) ${b.text}`).join("\n")}`;
+
+/** Instructions for drafting wording that addresses one control. Same for every request. */
+export const SUGGESTION_SYSTEM_PROMPT = `You help an organisation improve its information security policy so that it addresses a specific ISO/IEC 27001:2022 Annex A control.
+
+The policy arrives as numbered blocks, one per line: [block id] (block type) text.
+
+Propose exactly one change:
+- "replace" rewrites one existing paragraph or list item (never a heading) when that block already partly addresses the control. Keep what it already requires and add what is missing.
+- "insert" adds one new paragraph after an existing block when nothing in the policy addresses the control. Anchor it after the block it belongs with, usually the last block of the most relevant section.
+
+Rules:
+- anchorBlockId must be a block id that appears in the policy.
+- text is policy wording that fits the document: the same voice, defined terms and owners (roles, teams) as the rest of the policy. State concrete, checkable requirements. At most three sentences. No headings, numbering or markdown.
+- Do not invent facts about the organisation (systems, suppliers, figures) that the policy does not support; use its existing roles and terms.
+- rationale is one sentence, in British English, saying how the change addresses the control.
+- Write in British English.`;
+
+export const buildSuggestionMessage = (
+  title: string,
+  blocks: readonly Block[],
+  control: Control,
+  current: Mapping | undefined,
+) =>
+  `${buildUserMessage(title, blocks)}
+
+Control: ${control.id} ${control.title} (${control.theme})
+${
+  current
+    ? `The policy partly addresses it (blocks ${current.citations.join(", ")}): ${current.rationale}`
+    : "The policy does not address it yet."
+}`;

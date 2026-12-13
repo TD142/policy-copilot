@@ -155,3 +155,50 @@
   border-radius: 2px;
   transition: background-color 0.3s;
 }
+
+/* Pending AI suggestions: shown like tracked changes, not part of the document until accepted. */
+.doc-page .suggestion-replaced {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-danger);
+  color: var(--color-muted);
+  background: var(--color-danger-soft);
+}
+.doc-page .suggestion-card {
+  margin: 0.5em 0 0.8em;
+  padding: 0.6em 0.8em;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: 0 4px 4px 0;
+  font-family: var(--font-sans);
+}
+.doc-page .suggestion-label {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+.doc-page .suggestion-text {
+  margin: 0.3em 0 0.5em;
+  font-family: var(--font-document);
+  font-size: 11pt;
+  color: var(--color-ink);
+}
+.doc-page .suggestion-actions {
+  display: flex;
+  gap: 0.5em;
+}
+.doc-page .suggestion-actions button {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0.2em 0.7em;
+  border-radius: 4px;
+  border: 1px solid var(--color-accent);
+}
+.doc-page .suggestion-accept {
+  background: var(--color-accent);
+  color: white;
+}
+.doc-page .suggestion-reject {
+  background: var(--color-surface);
+  color: var(--color-accent);
+}

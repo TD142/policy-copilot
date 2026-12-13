@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { AnalysisSchema, PolicyDocumentSchema, TipTapNodeSchema } from "./schemas.ts";
+import {
+  AnalysisSchema,
+  CONTROL_ID_PATTERN,
+  PolicyDocumentSchema,
+  TipTapNodeSchema,
+} from "./schemas.ts";
 
 export const DocumentSummarySchema = PolicyDocumentSchema.pick({
   id: true,
@@ -25,6 +30,9 @@ export const LatestAnalysisSchema = z.object({
   current: z.boolean(),
 });
 export type LatestAnalysis = z.infer<typeof LatestAnalysisSchema>;
+
+export const SuggestRequestSchema = z.object({ controlId: z.string().regex(CONTROL_ID_PATTERN) });
+export type SuggestRequest = z.infer<typeof SuggestRequestSchema>;
 
 export const ApiErrorSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),

@@ -1,11 +1,20 @@
 import {
+  checkSuggestion,
+  controls,
   ground,
   type LatestAnalysis,
   type ModelAnalysis,
+  type ModelSuggestion,
   type PolicyDocument,
+  type Suggestion,
 } from "@policy-copilot/core";
-import { analysisCacheKey, type AnalysisInput } from "@policy-copilot/llm";
-import { NotFoundError } from "../errors.ts";
+import {
+  AnalysisFailedError,
+  analysisCacheKey,
+  type AnalysisInput,
+  type SuggestionInput,
+} from "@policy-copilot/llm";
+import { InvalidInputError, NotFoundError } from "../errors.ts";
 import type { AnalysisRepository } from "../repositories/analyses.ts";
 import type { DocumentRepository } from "../repositories/documents.ts";
 
@@ -19,6 +28,7 @@ export const createAnalysisService = (deps: {
   analyser: {
     model: string;
     analyse: (input: AnalysisInput) => Promise<{ analysis: ModelAnalysis; model: string }>;
+    suggest: (input: SuggestionInput) => Promise<{ suggestion: ModelSuggestion; model: string }>;
   };
 }) => {
   const getDocument = async (documentId: string) => {
@@ -48,6 +58,30 @@ export const createAnalysisService = (deps: {
       const current = await deps.analyses.find(doc.id, cacheKeyOf(doc));
       if (current) return { analysis: current, current: true };
       return { analysis: await deps.analyses.latest(doc.id), current: false };
+    },
+
+    /**
+     * Drafts wording that addresses one control in the saved text. If the current analysis maps
+     * the control, the model is told what the policy already says. Nothing is stored.
+     */
+    suggest: async (documentId: string, controlId: string): Promise<Suggestion> => {
+      const doc = await getDocument(documentId);
+      const control = controls.find((c) => c.id === controlId);
+      if (!control)
+        throw new InvalidInputError("UNKNOWN_CONTROL", `No Annex A control ${controlId}.`);
+
+      const analysis = await deps.analyses.find(doc.id, cacheKeyOf(doc));
+      const current = analysis?.mappings.find((m) => m.controlId === controlId);
+      const { suggestion, model } = await deps.analyser.suggest({
+        title: doc.title,
+        blocks: doc.blocks,
+        control,
+        current,
+      });
+
+      const problem = checkSuggestion(suggestion, doc.blocks);
+      if (problem) throw new AnalysisFailedError(`The suggestion could not be used: ${problem}.`);
+      return { ...suggestion, controlId, model };
     },
   };
 };

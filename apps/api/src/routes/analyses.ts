@@ -1,4 +1,10 @@
-import { AnalysisSchema, ApiErrorSchema, LatestAnalysisSchema } from "@policy-copilot/core";
+import {
+  AnalysisSchema,
+  ApiErrorSchema,
+  LatestAnalysisSchema,
+  SuggestRequestSchema,
+  SuggestionSchema,
+} from "@policy-copilot/core";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { AnalysisService } from "../services/analyses.ts";
@@ -30,5 +36,23 @@ export const analysisRoutes =
         },
       },
       (request) => analyses.analyse(request.params.id),
+    );
+
+    app.post(
+      "/documents/:id/suggestions",
+      {
+        schema: {
+          summary: "Draft wording that addresses one control (not stored; the client applies it)",
+          params: DocumentParams,
+          body: SuggestRequestSchema,
+          response: {
+            200: SuggestionSchema,
+            400: ApiErrorSchema,
+            404: ApiErrorSchema,
+            502: ApiErrorSchema,
+          },
+        },
+      },
+      (request) => analyses.suggest(request.params.id, request.body.controlId),
     );
   };

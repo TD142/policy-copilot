@@ -6,6 +6,7 @@ import { TableKit } from "@tiptap/extension-table";
 import { OrderedList } from "@tiptap/extension-list";
 import StarterKit from "@tiptap/starter-kit";
 import { CitationHighlight } from "./citations.ts";
+import { Suggestions } from "./suggestions.ts";
 
 const BLOCK_TYPES = ["paragraph", "heading"];
 
@@ -148,4 +149,5 @@ export const editorExtensions: Extensions = [
   WordParagraphProps,
   PageBreak,
   CitationHighlight,
+  Suggestions,
 ];

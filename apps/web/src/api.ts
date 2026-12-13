@@ -3,6 +3,7 @@ import {
   ApiErrorSchema,
   ControlSchema,
   LatestAnalysisSchema,
+  SuggestionSchema,
   DocumentSummarySchema,
   PolicyDocumentSchema,
   UploadResultSchema,
@@ -57,4 +58,11 @@ export const api = {
 
   analyseDocument: (id: string) =>
     request(`/documents/${id}/analyse`, AnalysisSchema, { method: "POST" }),
+
+  suggest: (id: string, controlId: string) =>
+    request(`/documents/${id}/suggestions`, SuggestionSchema, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ controlId }),
+    }),
 };

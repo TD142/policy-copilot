@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ground } from "./grounding.ts";
+import { checkSuggestion, ground } from "./grounding.ts";
 import type { Block, Gap, Mapping } from "./schemas.ts";
 
 const blocks: Block[] = [
@@ -64,5 +64,32 @@ describe("ground", () => {
   it("does not trust ids by case or whitespace", () => {
     const result = ground({ mappings: [mapping("a.5.15", ["b-002 "])], gaps: [] }, blocks);
     expect(result.dropped).toBe(1);
+  });
+});
+
+describe("checkSuggestion", () => {
+  const suggestion = (kind: "insert" | "replace", anchorBlockId: string, text = "New text.") => ({
+    kind,
+    anchorBlockId,
+    text,
+    rationale: "Because.",
+  });
+
+  it("accepts an insert after any block and a rewrite of a paragraph", () => {
+    expect(checkSuggestion(suggestion("insert", "b-001"), blocks)).toBeNull();
+    expect(checkSuggestion(suggestion("replace", "b-002"), blocks)).toBeNull();
+  });
+
+  it("rejects an anchor that is not in the document", () => {
+    expect(checkSuggestion(suggestion("insert", "b-009"), blocks)).toMatch(/b-009/);
+  });
+
+  it("rejects rewriting a heading", () => {
+    expect(checkSuggestion(suggestion("replace", "b-001"), blocks)).toMatch(/heading/);
+  });
+
+  it("rejects a rewrite that changes nothing", () => {
+    const same = suggestion("replace", "b-002", " Access is granted on least privilege. ");
+    expect(checkSuggestion(same, blocks)).toMatch(/does not change/);
   });
 });

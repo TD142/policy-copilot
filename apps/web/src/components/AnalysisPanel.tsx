@@ -3,9 +3,11 @@ import type { Editor } from "@tiptap/core";
 import { useEffect, useRef, useState } from "react";
 import { groupByTheme } from "../analysis.ts";
 import { setHighlightedBlock, showBlock } from "../editor/citations.ts";
+import type { PendingSuggestions } from "../editor/usePendingSuggestions.ts";
 import { formatDateTime } from "../format.ts";
 import { useAnalyseDocument, useFramework, useLatestAnalysis } from "../queries.ts";
 import { ErrorNotice } from "./ErrorNotice.tsx";
+import { SuggestAction, SuggestionsContext } from "./SuggestAction.tsx";
 
 const HIGHLIGHT_MS = 2500;
 
@@ -61,6 +63,9 @@ const MappingItem = ({
         );
       })}
     </div>
+    {mapping.coverage === "partial" && (
+      <SuggestAction controlId={mapping.controlId} label="Strengthen" />
+    )}
   </li>
 );
 
@@ -68,6 +73,7 @@ const GapItem = ({ gap }: { gap: Gap & { control: Control } }) => (
   <li className="space-y-1 py-3">
     <ControlHeading control={gap.control} />
     <p className="text-sm text-muted">{gap.reason}</p>
+    <SuggestAction controlId={gap.controlId} label="Suggest wording" />
   </li>
 );
 
@@ -136,7 +142,7 @@ const Results = ({
       <footer className="space-y-1 border-t border-line pt-3 text-xs text-muted">
         {analysis.dropped > 0 && (
           <p>
-            {analysis.dropped} {analysis.dropped === 1 ? "suggestion" : "suggestions"} removed
+            {analysis.dropped} suggested {analysis.dropped === 1 ? "mapping" : "mappings"} removed
             because {analysis.dropped === 1 ? "it" : "they"} cited a control or paragraph that
             doesn&apos;t exist.
           </p>
@@ -158,11 +164,13 @@ export const AnalysisPanel = ({
   blocks,
   editor,
   saveIfDirty,
+  suggestions,
 }: {
   documentId: string;
   blocks: readonly Block[];
   editor: Editor | null;
   saveIfDirty: () => Promise<void>;
+  suggestions: PendingSuggestions;
 }) => {
   const framework = useFramework();
   const latest = useLatestAnalysis(documentId);
@@ -196,55 +204,64 @@ export const AnalysisPanel = ({
   };
 
   return (
-    <div className="space-y-4 p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold">ISO 27001 mapping</h2>
-        <button
-          type="button"
-          onClick={() => void run()}
-          disabled={analyse.isPending || !editor}
-          className="rounded-md border border-accent px-3 py-1.5 text-sm font-medium text-accent hover:bg-accent-soft disabled:opacity-40"
-        >
-          {analyse.isPending ? "Analysing…" : analysis ? "Analyse again" : "Analyse"}
-        </button>
+    <SuggestionsContext.Provider
+      value={{ ...suggestions, documentId, saveIfDirty, showBlock: onCite }}
+    >
+      <div className="space-y-4 p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold">ISO 27001 mapping</h2>
+          <button
+            type="button"
+            onClick={() => void run()}
+            disabled={analyse.isPending || !editor}
+            className="rounded-md border border-accent px-3 py-1.5 text-sm font-medium text-accent hover:bg-accent-soft disabled:opacity-40"
+          >
+            {analyse.isPending ? "Analysing…" : analysis ? "Analyse again" : "Analyse"}
+          </button>
+        </div>
+
+        {analyse.isPending && (
+          <p aria-live="polite" className="text-sm text-muted">
+            Reading the policy against all 93 Annex A controls. This takes about ten seconds.
+          </p>
+        )}
+        {analyse.isError && <ErrorNotice error={analyse.error} />}
+        {(latest.isError || framework.isError) && (
+          <ErrorNotice error={latest.error ?? framework.error} />
+        )}
+
+        {stale && analysis && !analyse.isPending && (
+          <p className="rounded-md bg-warn-soft px-3 py-2 text-sm text-warn">
+            The text has changed since this analysis. Analyse again to update it.
+          </p>
+        )}
+        {suggestions.problem && (
+          <p role="status" className="text-sm text-muted">
+            {suggestions.problem}
+          </p>
+        )}
+        {missing && (
+          <p role="status" className="text-sm text-muted">
+            Paragraph <span className="font-mono">{missing}</span> is no longer in the document.
+          </p>
+        )}
+
+        {!analysis && latest.isSuccess && !analyse.isPending && (
+          <p className="text-sm text-muted">
+            Suggests which Annex A controls this policy covers, citing the paragraphs that cover
+            them, and which relevant controls it misses.
+          </p>
+        )}
+
+        {analysis && framework.data && (
+          <Results
+            analysis={analysis}
+            controls={framework.data}
+            blocks={blocksById}
+            onCite={onCite}
+          />
+        )}
       </div>
-
-      {analyse.isPending && (
-        <p aria-live="polite" className="text-sm text-muted">
-          Reading the policy against all 93 Annex A controls. This takes about ten seconds.
-        </p>
-      )}
-      {analyse.isError && <ErrorNotice error={analyse.error} />}
-      {(latest.isError || framework.isError) && (
-        <ErrorNotice error={latest.error ?? framework.error} />
-      )}
-
-      {stale && analysis && !analyse.isPending && (
-        <p className="rounded-md bg-warn-soft px-3 py-2 text-sm text-warn">
-          The text has changed since this analysis. Analyse again to update it.
-        </p>
-      )}
-      {missing && (
-        <p role="status" className="text-sm text-muted">
-          Paragraph <span className="font-mono">{missing}</span> is no longer in the document.
-        </p>
-      )}
-
-      {!analysis && latest.isSuccess && !analyse.isPending && (
-        <p className="text-sm text-muted">
-          Suggests which Annex A controls this policy covers, citing the paragraphs that cover them,
-          and which relevant controls it misses.
-        </p>
-      )}
-
-      {analysis && framework.data && (
-        <Results
-          analysis={analysis}
-          controls={framework.data}
-          blocks={blocksById}
-          onCite={onCite}
-        />
-      )}
-    </div>
+    </SuggestionsContext.Provider>
   );
 };

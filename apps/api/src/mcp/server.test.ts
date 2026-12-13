@@ -28,6 +28,7 @@ let database: Awaited<ReturnType<typeof connectDatabase>>;
 let client: Client;
 let documentId: string;
 const analyse = vi.fn();
+const suggest = vi.fn();
 
 beforeAll(async () => {
   database = await connectDatabase(url);
@@ -39,13 +40,17 @@ beforeEach(async () => {
   const documentRepository = createDocumentRepository(database.db);
   const documentService = createDocumentService(documentRepository);
   analyse.mockReset().mockResolvedValue({ analysis: answer, model: "fake-model" });
+  suggest.mockReset().mockResolvedValue({
+    suggestion: { kind: "insert", anchorBlockId: "b-026", text: "New.", rationale: "Why." },
+    model: "fake-model",
+  });
 
   const server = createMcpServer({
     documents: documentService,
     analyses: createAnalysisService({
       documents: documentRepository,
       analyses: createAnalysisRepository(database.db),
-      analyser: { model: "fake-model", analyse },
+      analyser: { model: "fake-model", analyse, suggest },
     }),
   });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
@@ -64,7 +69,7 @@ const call = (name: string, args: Record<string, unknown> = {}) =>
   client.callTool({ name, arguments: args });
 
 describe("MCP server", () => {
-  it("offers the five read-only tools", async () => {
+  it("offers the six read-only tools", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "controls_list",
@@ -72,6 +77,7 @@ describe("MCP server", () => {
       "policy_list",
       "policy_search",
       "policy_sections",
+      "policy_suggest",
     ]);
     expect(tools.every((t) => t.description && t.outputSchema)).toBe(true);
   });
@@ -116,6 +122,15 @@ describe("MCP server", () => {
       mappings: answer.mappings,
       dropped: 0,
       model: "fake-model",
+    });
+  });
+
+  it("policy_suggest returns a checked suggestion", async () => {
+    const result = await call("policy_suggest", { documentId, controlId: "A.8.3" });
+    expect(result.structuredContent).toMatchObject({
+      kind: "insert",
+      anchorBlockId: "b-026",
+      controlId: "A.8.3",
     });
   });
 

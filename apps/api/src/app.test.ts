@@ -1,11 +1,12 @@
 import {
   PolicyDocumentSchema,
   type ModelAnalysis,
+  type ModelSuggestion,
   type PolicyDocument,
   type TipTapNode,
 } from "@policy-copilot/core";
 import { readFile } from "node:fs/promises";
-import { AnalysisFailedError, type AnalysisInput } from "@policy-copilot/llm";
+import { AnalysisFailedError, type AnalysisInput, type SuggestionInput } from "@policy-copilot/llm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.ts";
 import { connectDatabase } from "./db/client.ts";
@@ -23,9 +24,11 @@ if (!url) throw new Error("TEST_DATABASE_URL is not set. Run `pnpm db:up` and co
 let database: Awaited<ReturnType<typeof connectDatabase>>;
 let app: Awaited<ReturnType<typeof buildApp>>;
 
-// Stands in for the model. Fails by default; the analyse tests give it an answer.
+// Stand in for the model. They fail by default; the analyse and suggest tests give answers.
 const analyse =
   vi.fn<(input: AnalysisInput) => Promise<{ analysis: ModelAnalysis; model: string }>>();
+const suggest =
+  vi.fn<(input: SuggestionInput) => Promise<{ suggestion: ModelSuggestion; model: string }>>();
 
 beforeAll(async () => {
   database = await connectDatabase(url);
@@ -36,7 +39,8 @@ beforeEach(async () => {
   await database.db.delete(documents);
   const documentRepository = createDocumentRepository(database.db);
   analyse.mockReset().mockRejectedValue(new Error("No model calls in these tests."));
-  const analyser = { model: "fake-model", analyse };
+  suggest.mockReset().mockRejectedValue(new Error("No model calls in these tests."));
+  const analyser = { model: "fake-model", analyse, suggest };
   app = await buildApp({
     services: {
       documents: createDocumentService(documentRepository),
@@ -282,6 +286,74 @@ describe("POST /documents/:id/analyse", () => {
     expect(response.json()).toEqual({
       error: { code: "ANALYSIS_FAILED", message: "The model declined." },
     });
+  });
+});
+
+describe("POST /documents/:id/suggestions", () => {
+  const suggestFor = (id: string, controlId: string) =>
+    app.inject({ method: "POST", url: `/documents/${id}/suggestions`, payload: { controlId } });
+  const insert: ModelSuggestion = {
+    kind: "insert",
+    anchorBlockId: "b-026",
+    text: "Access to application functions is restricted by role.",
+    rationale: "Adds information access restriction.",
+  };
+
+  it("returns a checked suggestion for the control", async () => {
+    suggest.mockResolvedValue({ suggestion: insert, model: "fake-model" });
+    const doc = await uploadSample();
+
+    const response = await suggestFor(doc.id, "A.8.3");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ ...insert, controlId: "A.8.3", model: "fake-model" });
+    const input = suggest.mock.calls[0]?.[0];
+    expect(input?.control.id).toBe("A.8.3");
+    expect(input?.current).toBeUndefined();
+  });
+
+  it("tells the model what the current analysis says about a partly covered control", async () => {
+    const partial = {
+      controlId: "A.5.17",
+      coverage: "partial" as const,
+      rationale: "No compromise procedure.",
+      citations: ["b-023"],
+    };
+    analyse.mockResolvedValue({ analysis: { mappings: [partial], gaps: [] }, model: "fake-model" });
+    suggest.mockResolvedValue({
+      suggestion: { ...insert, kind: "replace", anchorBlockId: "b-023" },
+      model: "fake-model",
+    });
+    const doc = await uploadSample();
+    await app.inject({ method: "POST", url: `/documents/${doc.id}/analyse` });
+
+    await suggestFor(doc.id, "A.5.17");
+
+    expect(suggest.mock.calls[0]?.[0].current).toEqual(partial);
+  });
+
+  it("returns 502 when the suggestion points at a block that does not exist", async () => {
+    suggest.mockResolvedValue({
+      suggestion: { ...insert, anchorBlockId: "b-999" },
+      model: "fake-model",
+    });
+    const doc = await uploadSample();
+
+    const response = await suggestFor(doc.id, "A.8.3");
+
+    expect(response.statusCode).toBe(502);
+    expect(response.json().error.message).toMatch(/b-999/);
+  });
+
+  it("rejects a control that is not in Annex A", async () => {
+    const doc = await uploadSample();
+    const unknown = await suggestFor(doc.id, "A.5.99");
+    const malformed = await suggestFor(doc.id, "nonsense");
+
+    expect(unknown.statusCode).toBe(400);
+    expect(unknown.json().error.code).toBe("UNKNOWN_CONTROL");
+    expect(malformed.statusCode).toBe(400);
+    expect(suggest).not.toHaveBeenCalled();
   });
 });
 

@@ -81,3 +81,21 @@ export const AnalysisSchema = ModelAnalysisSchema.extend({
   createdAt: z.iso.datetime(),
 });
 export type Analysis = z.infer<typeof AnalysisSchema>;
+
+/**
+ * What the model proposes for one control: a new paragraph after `anchorBlockId` ("insert"), or
+ * new wording for that block ("replace"). The anchor is unchecked until `checkSuggestion`.
+ */
+export const ModelSuggestionSchema = z.object({
+  kind: z.enum(["insert", "replace"]),
+  anchorBlockId: z.string(),
+  text: z.string().min(1),
+  rationale: z.string().min(1),
+});
+export type ModelSuggestion = z.infer<typeof ModelSuggestionSchema>;
+
+export const SuggestionSchema = ModelSuggestionSchema.extend({
+  controlId: z.string().regex(CONTROL_ID_PATTERN),
+  model: z.string().min(1),
+});
+export type Suggestion = z.infer<typeof SuggestionSchema>;

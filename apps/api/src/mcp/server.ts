@@ -7,6 +7,7 @@ import {
   DocumentSummarySchema,
   searchBlocks,
   sectionsOf,
+  SuggestionSchema,
   ThemeSchema,
 } from "@policy-copilot/core";
 import { z } from "zod";
@@ -116,6 +117,26 @@ export const createMcpServer = ({ documents, analyses }: Services) => {
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
     async ({ documentId }) => result(await analyses.analyse(documentId)),
+  );
+
+  server.registerTool(
+    "policy_suggest",
+    {
+      title: "Suggest policy wording for a control",
+      description:
+        "Drafts wording that would make a policy address one Annex A control: either a rewrite " +
+        "of an existing paragraph (kind 'replace', anchorBlockId is the block to rewrite) or a " +
+        "new paragraph (kind 'insert', placed after anchorBlockId). Uses the policy's own roles " +
+        "and terms. Does not change the document; show the wording to the user. Calls the " +
+        "model (a few seconds).",
+      inputSchema: {
+        documentId: DocumentId,
+        controlId: z.string().describe("An Annex A control id, e.g. 'A.5.17'."),
+      },
+      outputSchema: SuggestionSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ documentId, controlId }) => result(await analyses.suggest(documentId, controlId)),
   );
 
   return server;

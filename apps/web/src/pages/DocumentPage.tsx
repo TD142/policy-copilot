@@ -7,6 +7,7 @@ import { ErrorNotice } from "../components/ErrorNotice.tsx";
 import { ImportWarnings } from "../components/ImportWarnings.tsx";
 import { editorExtensions } from "../editor/extensions.ts";
 import { Divider, FormattingToolbar } from "../editor/FormattingToolbar.tsx";
+import { usePendingSuggestions } from "../editor/usePendingSuggestions.ts";
 import { formatDateTime } from "../format.ts";
 import { useDocument, useSaveDocument } from "../queries.ts";
 
@@ -21,6 +22,8 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
     onUpdate: () => setDirty(true),
     editorProps: { attributes: { "aria-label": `${doc.title}, editable document` } },
   });
+
+  const suggestions = usePendingSuggestions(editor);
 
   // `mutate` is stable; depending on the whole mutation object would re-create this every render.
   const { mutate, isPending } = save;
@@ -113,6 +116,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
             blocks={doc.blocks}
             editor={editor}
             saveIfDirty={saveIfDirty}
+            suggestions={suggestions}
           />
         </aside>
       </div>
