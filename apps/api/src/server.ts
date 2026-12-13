@@ -13,8 +13,8 @@ const port = Number(process.env.PORT ?? 3001);
 const { db } = await connectDatabase(databaseUrl);
 const documents = createDocumentRepository(db);
 const analyses = createAnalysisRepository(db);
-// The SDK reads ANTHROPIC_API_KEY itself; an empty ANTHROPIC_MODEL means the default model.
-const analyser = createAnalyser({ model: process.env.ANTHROPIC_MODEL || undefined });
+// Bedrock credentials come from AWS_PROFILE/AWS_REGION; an empty ANALYSIS_MODEL means the default.
+const analyser = createAnalyser({ model: process.env.ANALYSIS_MODEL || undefined });
 
 const app = await buildApp({
   services: {

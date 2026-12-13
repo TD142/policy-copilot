@@ -117,10 +117,14 @@ the JSON, plus a test that ids are sequential and unique.
 
 ## 7. LLM layer (`packages/llm`)
 
-- Anthropic TypeScript SDK; model id from env (`ANTHROPIC_MODEL`, default `claude-sonnet-5-5`).
+- Claude on **Amazon Bedrock** via `@anthropic-ai/bedrock-sdk` (personal AWS account; credentials
+  from the AWS profile, no API key in the repo). Model id from env (`ANALYSIS_MODEL`, default
+  the EU inference profile `eu.anthropic.claude-sonnet-4-6`; Sonnet 5.5 once the AWS account
+  has access to it).
 - Structured output via **structured outputs** (`output_config.format` from the Zod schema,
   `messages.parse`). Forced `tool_choice` is rejected by current models, so it is not used.
-  Server-side refusal fallbacks on; refusal / truncation / unparseable output → `ANALYSIS_FAILED`.
+  Refusal / truncation / unparseable output → `ANALYSIS_FAILED` (server-side refusal fallbacks
+  are not available on Bedrock).
 - Prompt inputs: the `blocks` index (id + text, chunked by section if long) and the list of
   framework control ids + titles. Instructions: cite only given block ids; use only given
   control ids; prefer fewer, well-cited mappings; British English.
@@ -201,7 +205,7 @@ Goal: what the editor shows is what Word shows, and what is exported is what the
   - optional **LLM-judge** score (1–5) on rationale quality, with the judge prompt in repo.
 - Output `evals/report.md` (table per sample + totals). CI fails if recall < 0.7, precision
   < 0.7 or post-grounding citation validity < 1.0 (tune after first runs).
-- CI runs evals only on `main` and when `ANTHROPIC_API_KEY` secret exists; unit tests always.
+- CI runs evals only on `main` and when AWS credentials for Bedrock exist as CI secrets; unit tests always.
 
 ## 12. Milestones (each ends with something runnable + committed)
 

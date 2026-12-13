@@ -1,6 +1,6 @@
 /**
  * Runs the analysis on one .docx and reports what the model got wrong before grounding.
- * Usage: pnpm analyse:sample [path/to/policy.docx]   (needs ANTHROPIC_API_KEY in .env)
+ * Usage: pnpm analyse:sample [path/to/policy.docx]   (needs AWS_PROFILE and AWS_REGION in .env)
  */
 import { isControlId } from "@policy-copilot/core";
 import { importDocx } from "@policy-copilot/importer";
@@ -13,7 +13,7 @@ const path = resolve(
   process.argv[2] ?? "samples/access-control.docx",
 );
 const doc = await importDocx(await readFile(path));
-const analyser = createAnalyser({ model: process.env.ANTHROPIC_MODEL || undefined });
+const analyser = createAnalyser({ model: process.env.ANALYSIS_MODEL || undefined });
 
 const started = Date.now();
 const { analysis, model, usage } = await analyser.analyse({
