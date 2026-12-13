@@ -12,6 +12,16 @@ import { InvalidInputError } from "../errors.ts";
 import type { DocumentService } from "../services/documents.ts";
 
 const DocumentParams = z.object({ id: z.string() });
+
+/** An attachment header that survives any title: an ASCII fallback plus the UTF-8 name. */
+const contentDisposition = (filename: string) => {
+  const ascii = filename.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  const utf8 = encodeURIComponent(filename).replace(
+    /['()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${utf8}`;
+};
 const errorResponses = { 400: ApiErrorSchema, 404: ApiErrorSchema };
 
 /** HTTP in and out only: parse the request, call the service, pick the status code. */
@@ -69,6 +79,24 @@ export const documentRoutes =
       },
       (request) =>
         documents.save(request.params.id, request.body.content, request.body.baseUpdatedAt),
+    );
+
+    app.get(
+      "/documents/:id/export.docx",
+      {
+        schema: {
+          summary: "Download the saved policy as a Word document",
+          params: DocumentParams,
+          response: { 404: ApiErrorSchema },
+        },
+      },
+      async (request, reply) => {
+        const { filename, bytes } = await documents.exportDocx(request.params.id);
+        return reply
+          .type("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+          .header("Content-Disposition", contentDisposition(filename))
+          .send(Buffer.from(bytes));
+      },
     );
 
     app.patch(

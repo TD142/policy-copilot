@@ -1,4 +1,5 @@
 import { deriveBlocks, findBlockIdProblems, type TipTapNode } from "@policy-copilot/core";
+import { exportDocx } from "@policy-copilot/exporter";
 import { ImportError, importDocx } from "@policy-copilot/importer";
 import { ConflictError, InvalidInputError, NotFoundError } from "../errors.ts";
 import type { DocumentRepository } from "../repositories/documents.ts";
@@ -42,6 +43,12 @@ export const createDocumentService = (documents: DocumentRepository) => {
       const doc = await documents.rename(id, title);
       if (!doc) throw new NotFoundError(`No document with id ${id}.`);
       return doc;
+    },
+
+    /** The saved content as a Word file, named after the policy. */
+    exportDocx: async (id: string) => {
+      const doc = await get(id);
+      return { filename: `${doc.title}.docx`, bytes: await exportDocx(doc.content) };
     },
 
     remove: async (id: string) => {

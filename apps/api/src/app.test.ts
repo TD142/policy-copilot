@@ -7,6 +7,7 @@ import {
   type PolicyDocument,
   type TipTapNode,
 } from "@policy-copilot/core";
+import { importDocx } from "@policy-copilot/importer";
 import { readFile } from "node:fs/promises";
 import { AnalysisFailedError, type AnalysisInput, type SuggestionInput } from "@policy-copilot/llm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -255,6 +256,35 @@ describe("PATCH /documents/:id", () => {
     const doc = await uploadSample();
     expect((await rename(doc.id, { title: "   " })).statusCode).toBe(400);
     expect((await rename("nope", { title: "X" })).statusCode).toBe(404);
+  });
+});
+
+describe("GET /documents/:id/export.docx", () => {
+  it("returns the saved content as a .docx that imports back to the same blocks", async () => {
+    const doc = await uploadSample();
+    await app.inject({
+      method: "PATCH",
+      url: `/documents/${doc.id}`,
+      payload: { title: "Accès “policy” (v2)" },
+    });
+
+    const response = await app.inject({ method: "GET", url: `/documents/${doc.id}/export.docx` });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["content-type"]).toBe(
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    );
+    expect(response.headers["content-disposition"]).toBe(
+      `attachment; filename="Acc_s _policy_ (v2).docx"; ` +
+        `filename*=UTF-8''Acc%C3%A8s%20%E2%80%9Cpolicy%E2%80%9D%20%28v2%29.docx`,
+    );
+    const reimported = await importDocx(response.rawPayload);
+    expect(reimported.blocks).toEqual(doc.blocks);
+  });
+
+  it("returns 404 for an unknown document", async () => {
+    const response = await app.inject({ method: "GET", url: "/documents/nope/export.docx" });
+    expect(response.statusCode).toBe(404);
   });
 });
 

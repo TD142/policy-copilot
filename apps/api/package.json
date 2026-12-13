@@ -15,6 +15,7 @@
     "@fastify/swagger-ui": "^6.1.5",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@policy-copilot/core": "workspace:*",
+    "@policy-copilot/exporter": "workspace:*",
     "@policy-copilot/importer": "workspace:*",
     "@policy-copilot/llm": "workspace:*",
     "drizzle-orm": "^0.45.4",
