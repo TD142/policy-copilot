@@ -1,7 +1,10 @@
 import type { Block, Control, Mapping } from "@policy-copilot/core";
 
-/** Bump when the prompt changes so cached analyses from the old prompt are not reused. */
-export const PROMPT_VERSION = 1;
+/**
+ * Bump when the prompt or the grounding rules change, so stored analyses made the old way are
+ * not reused. (2: grounding drops repeat mappings and gaps for mapped controls.)
+ */
+export const PROMPT_VERSION = 2;
 
 /**
  * The instructions and the control list. Identical for every document, so it is sent as a
