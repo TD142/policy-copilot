@@ -19,8 +19,11 @@ an MCP server.
 - **Maps to Annex A** with Claude: which controls the policy covers or partly covers, why, and
   which paragraphs show it, plus relevant controls it misses. Clicking a citation scrolls to
   and highlights the paragraph.
-- **Exposes it over MCP**: five read-only tools for listing, outlining and searching policies,
-  listing controls and running the mapping.
+- **Suggests wording** to close a gap or strengthen a partial mapping: a new paragraph or a
+  rewrite of an existing one, in the policy's own voice and roles. Suggestions appear in the
+  document like tracked changes, with Accept and Reject; nothing changes until you accept.
+- **Exposes it over MCP**: six tools for listing, outlining and searching policies, listing
+  controls, running the mapping and drafting suggestions.
 
 ## Architecture
 
@@ -61,7 +64,10 @@ flowchart LR
 3. **Grounding** (`packages/core/src/grounding.ts`) then checks the ids. A mapping is dropped if
    its control isn't in Annex A, if it cites nothing, or if *any* citation isn't a block in the
    document; one invented citation means the others can't be trusted either. Gaps with unknown
-   controls are dropped. The number dropped is stored and shown.
+   controls are dropped, and each control appears once (a repeat mapping, or a gap for a control
+   that's already mapped, is dropped). The number dropped is stored and shown.
+   Suggestions get the same treatment: the block they anchor to must exist, and headings are
+   never rewritten.
 4. **Evals** measure what grounding can't: whether the right controls were mapped, citing the
    right paragraphs.
 
@@ -81,9 +87,12 @@ Latest run (Claude Sonnet 4.6 on Bedrock), from [`packages/evals/report.md`](pac
 |---|---:|---:|
 | Recall (expected controls mapped) | 96% | ≥ 70% |
 | Precision (mapped controls that were expected or acceptable) | 100% | ≥ 70% |
-| Citation hit rate (expected controls citing a labelled paragraph) | 96% | — |
+| Citation hit rate (expected controls citing a labelled paragraph) | 96% | ≥ 70% |
 | Valid citations before grounding | 100% | — |
-| Valid citations after grounding | 100% | = 100% |
+
+Each label also records the start of the paragraph it cites, and a unit test checks it against
+the sample, so a change in how the importer numbers blocks can't silently point the labels at
+other text.
 
 The one consistent miss: the incident policy's "report to the ICO within 72 hours" is labelled
 as A.5.5 *Contact with authorities*; the model lists A.5.5 as a gap every time, reading the
@@ -114,7 +123,15 @@ secrets.
 - **One set of services, two front doors.** HTTP routes and MCP tools are thin adapters over
   the same services, so behaviour and errors match. Domain errors map to HTTP status codes in
   one place.
-- **MCP tool names use underscores.** Claude's API doesn't accept dots in tool names.
+- **MCP tool names use underscores.** Claude's API doesn't accept dots in tool names. The two
+  tools that call the model are not marked read-only, so clients ask before running them.
+- **Suggestions as decorations, not document content.** Pending suggestions are drawn over the
+  document and only become an ordinary, undoable edit on Accept, so a half-reviewed suggestion
+  can never be saved by accident. Rewrites keep the paragraph's block id, so citations of it
+  stay valid; block ids are never reused after a delete.
+- **Defensive input handling.** Uploads are capped at 10 MB and each part of the .docx at 20 MB
+  once decompressed (a small zip can expand to gigabytes); saves carry the version they were
+  based on, so a save from a stale tab gets 409 instead of overwriting newer work.
 - **Importer written from scratch** (`jszip` + `fast-xml-parser`) rather than using a
   conversion library, to keep block ids and Word's pagination properties under control.
 
@@ -148,7 +165,8 @@ the EU Sonnet inference profile). Everything else runs without them.
 | `policy_sections` | `documentId` | Headings with block ids and how many blocks sit under each |
 | `policy_search` | `documentId`, `query` | Blocks containing the text (case-insensitive) |
 | `controls_list` | `theme?` | Annex A controls (id, theme, title) |
-| `controls_map` | `documentId` | The grounded analysis: mappings with citations, gaps, drop count |
+| `controls_map` | `documentId` | The grounded analysis: mappings with citations, gaps, drop count (calls the model) |
+| `policy_suggest` | `documentId`, `controlId` | Proposed wording for that control, anchored to a block (calls the model) |
 
 It needs the database running and `.env` set up. Use `pnpm -s mcp` (the `-s` keeps pnpm's own
 output off stdout, which carries the protocol), or point a client at Node directly.

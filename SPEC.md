@@ -154,6 +154,9 @@ Tools (underscores, not dots: Claude's API rejects dots in tool names):
 - `policy_search` — `{ documentId, query }` → matching blocks (id + text), case-insensitive.
 - `controls_list` — `{ theme? }` → framework controls.
 - `controls_map` — `{ documentId }` → runs the grounded analysis, returns `Analysis`.
+- `policy_suggest` — `{ documentId, controlId }` → proposed wording (insert or replace, anchored
+  to a block id), checked against the document.
+The four lookups are read-only; the two that call the model are annotated as not read-only.
 Each tool has a precise description; inputs validated with Zod; structured output schemas.
 README section: how to add it to Claude Desktop config, with a screenshot.
 
@@ -164,6 +167,10 @@ README section: how to add it to Claude Desktop config, with a screenshot.
 - Panel: "Analyse" button → mappings grouped by theme, each with coverage badge, rationale,
   citation chips; gaps list; "n suggestions dropped by validation" note.
 - Clicking a citation: scroll the block into view and add a temporary highlight decoration.
+- Suggestions: "Suggest wording" on a gap, "Strengthen" on a partial mapping →
+  `POST /documents/:id/suggestions` → shown in the document as decorations (rewrite struck
+  through, proposed text beneath its anchor) with Accept / Reject in the document and the panel.
+  Accept is an ordinary undoable edit; rewrites keep the block id.
 - TanStack Query for server state; Tailwind; accessible (buttons, labels, focus).
 - Original, restrained visual design — not a default template look.
 
