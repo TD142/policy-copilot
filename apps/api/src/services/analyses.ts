@@ -1,7 +1,9 @@
 import {
+  buildCoverage,
   checkSuggestion,
   controls,
   ground,
+  type Coverage,
   type LatestAnalysis,
   type ModelAnalysis,
   type ModelSuggestion,
@@ -36,7 +38,7 @@ export const createAnalysisService = (deps: {
     if (!doc) throw new NotFoundError(`No document with id ${documentId}.`);
     return doc;
   };
-  const cacheKeyOf = (doc: PolicyDocument) =>
+  const cacheKeyOf = (doc: Pick<PolicyDocument, "title" | "blocks">) =>
     analysisCacheKey({ title: doc.title, blocks: doc.blocks }, deps.analyser.model);
 
   return {
@@ -50,6 +52,34 @@ export const createAnalysisService = (deps: {
       const { analysis, model } = await deps.analyser.analyse(input);
       const grounded = ground(analysis, doc.blocks);
       return deps.analyses.save({ documentId: doc.id, cacheKey, model, ...grounded });
+    },
+
+    /**
+     * Annex A coverage across every policy's latest analysis. No model call: a policy that was
+     * never analysed counts as saying nothing, and a stale analysis is used but flagged.
+     */
+    coverage: async (): Promise<Coverage> => {
+      const [docs, latest] = await Promise.all([
+        deps.documents.listBlocks(),
+        deps.analyses.latestPerDocument(),
+      ]);
+      const byDocument = new Map(latest.map((a) => [a.documentId, a]));
+      return buildCoverage(
+        docs.map((doc) => {
+          const analysis = byDocument.get(doc.id);
+          return {
+            id: doc.id,
+            title: doc.title,
+            analysis: analysis
+              ? {
+                  mappings: analysis.mappings,
+                  gaps: analysis.gaps,
+                  current: analysis.cacheKey === cacheKeyOf(doc),
+                }
+              : null,
+          };
+        }),
+      );
     },
 
     /** The analysis of the current text if there is one, else the last one (stale). No model call. */

@@ -46,6 +46,15 @@ export const createAnalysisRepository = (db: Database) => ({
     return row ? withIsoDate(row) : null;
   },
 
+  /** Each document's most recent analysis, with the cache key it was stored under. */
+  latestPerDocument: async () => {
+    const rows = await db
+      .selectDistinctOn([analyses.documentId], { ...analysisColumns, cacheKey: analyses.cacheKey })
+      .from(analyses)
+      .orderBy(analyses.documentId, desc(analyses.createdAt));
+    return rows.map(withIsoDate);
+  },
+
   /** Two concurrent requests for the same analysis both store it; the second one wins. */
   save: async (analysis: NewAnalysis): Promise<Analysis> => {
     const [row] = await db

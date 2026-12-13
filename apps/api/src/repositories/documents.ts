@@ -46,6 +46,13 @@ export const createDocumentRepository = (db: Database) => ({
     return rows.map(withIsoDates);
   },
 
+  /** Titles and block indexes of every document, for work across all policies. */
+  listBlocks: async (): Promise<Pick<PolicyDocument, "id" | "title" | "blocks">[]> =>
+    db
+      .select({ id: documents.id, title: documents.title, blocks: documents.blocks })
+      .from(documents)
+      .orderBy(documents.title, documents.id),
+
   get: async (id: string): Promise<PolicyDocument | null> => {
     if (!isId(id)) return null;
     const [row] = await db.select(documentColumns).from(documents).where(eq(documents.id, id));

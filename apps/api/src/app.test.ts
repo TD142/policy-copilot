@@ -1,4 +1,6 @@
 import {
+  type Coverage,
+  CoverageSchema,
   PolicyDocumentSchema,
   type ModelAnalysis,
   type ModelSuggestion,
@@ -398,6 +400,86 @@ describe("POST /documents/:id/suggestions", () => {
     expect(unknown.json().error.code).toBe("UNKNOWN_CONTROL");
     expect(malformed.statusCode).toBe(400);
     expect(suggest).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /coverage", () => {
+  const coverage = async () => {
+    const response = await app.inject({ method: "GET", url: "/coverage" });
+    expect(response.statusCode).toBe(200);
+    return CoverageSchema.parse(response.json());
+  };
+  const row = (result: Coverage, controlId: string) =>
+    result.controls.find((c) => c.controlId === controlId);
+  const addParagraph = (doc: PolicyDocument) => {
+    const content = structuredClone(doc.content);
+    content.content?.push({
+      type: "paragraph",
+      attrs: { blockId: "b-999" },
+      content: [{ type: "text", text: "A new paragraph." }],
+    });
+    return app.inject({
+      method: "PUT",
+      url: `/documents/${doc.id}`,
+      payload: { content, baseUpdatedAt: doc.updatedAt },
+    });
+  };
+
+  it("combines each policy's latest analysis without calling the model", async () => {
+    const analysed = await uploadSample();
+    const unanalysed = await uploadSample();
+    analyse.mockResolvedValueOnce({
+      analysis: {
+        mappings: [
+          { controlId: "A.5.15", coverage: "partial", rationale: "Old.", citations: ["b-002"] },
+        ],
+        gaps: [],
+      },
+      model: "fake-model",
+    });
+    await app.inject({ method: "POST", url: `/documents/${analysed.id}/analyse` });
+
+    // Changing the text and analysing again: only the newer result counts.
+    expect((await addParagraph(analysed)).statusCode).toBe(200);
+    analyse.mockResolvedValueOnce({
+      analysis: {
+        mappings: [
+          { controlId: "A.5.15", coverage: "covered", rationale: "New.", citations: ["b-002"] },
+        ],
+        gaps: [{ controlId: "A.8.24", reason: "No cryptography rules." }],
+      },
+      model: "fake-model",
+    });
+    await app.inject({ method: "POST", url: `/documents/${analysed.id}/analyse` });
+    analyse.mockClear();
+
+    const result = await coverage();
+
+    expect(row(result, "A.5.15")).toEqual({
+      controlId: "A.5.15",
+      status: "covered",
+      coveredBy: [{ documentId: analysed.id, coverage: "covered" }],
+      gapIn: [],
+    });
+    expect(row(result, "A.8.24")?.status).toBe("gap");
+    expect(result.policies).toEqual(
+      expect.arrayContaining([
+        { id: analysed.id, title: analysed.title, analysis: "current" },
+        { id: unanalysed.id, title: unanalysed.title, analysis: "none" },
+      ]),
+    );
+    expect(analyse).not.toHaveBeenCalled();
+  });
+
+  it("flags an analysis whose policy has changed since", async () => {
+    analyse.mockResolvedValue({ analysis: { mappings: [], gaps: [] }, model: "fake-model" });
+    const doc = await uploadSample();
+    await app.inject({ method: "POST", url: `/documents/${doc.id}/analyse` });
+    await addParagraph(doc);
+
+    expect((await coverage()).policies).toEqual([
+      { id: doc.id, title: doc.title, analysis: "stale" },
+    ]);
   });
 });
 

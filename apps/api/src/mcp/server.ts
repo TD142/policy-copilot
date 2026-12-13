@@ -4,6 +4,7 @@ import {
   BlockSchema,
   ControlSchema,
   controls,
+  CoverageSchema,
   DocumentSummarySchema,
   searchBlocks,
   sectionsOf,
@@ -99,6 +100,22 @@ export const createMcpServer = ({ documents, analyses }: Services) => {
       annotations: { readOnlyHint: true },
     },
     ({ theme }) => result({ controls: controls.filter((c) => !theme || c.theme === theme) }),
+  );
+
+  server.registerTool(
+    "policy_coverage",
+    {
+      title: "Annex A coverage across all policies",
+      description:
+        "Every Annex A control with its best coverage across all policies' latest analyses: " +
+        "'covered', 'partial', 'gap' (a policy's analysis says it is relevant but missing) or " +
+        "'unaddressed' (no analysis mentions it), with the policies behind each. Uses stored " +
+        "analyses only; each policy is marked 'current', 'stale' (text changed since) or " +
+        "'none' (never analysed; run controls_map on it first).",
+      outputSchema: CoverageSchema,
+      annotations: { readOnlyHint: true },
+    },
+    async () => result(await analyses.coverage()),
   );
 
   server.registerTool(

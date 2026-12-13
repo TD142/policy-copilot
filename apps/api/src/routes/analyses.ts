@@ -1,6 +1,7 @@
 import {
   AnalysisSchema,
   ApiErrorSchema,
+  CoverageSchema,
   LatestAnalysisSchema,
   SuggestRequestSchema,
   SuggestionSchema,
@@ -36,6 +37,17 @@ export const analysisRoutes =
         },
       },
       (request) => analyses.analyse(request.params.id),
+    );
+
+    app.get(
+      "/coverage",
+      {
+        schema: {
+          summary: "Every Annex A control's best coverage across all policies' latest analyses",
+          response: { 200: CoverageSchema },
+        },
+      },
+      () => analyses.coverage(),
     );
 
     app.post(

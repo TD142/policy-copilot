@@ -1,6 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { ModelAnalysis } from "@policy-copilot/core";
+import type { Coverage, ModelAnalysis } from "@policy-copilot/core";
 import { AnalysisFailedError } from "@policy-copilot/llm";
 import { readFile } from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -69,11 +69,12 @@ const call = (name: string, args: Record<string, unknown> = {}) =>
   client.callTool({ name, arguments: args });
 
 describe("MCP server", () => {
-  it("offers six tools, marking the two that call the model as not read-only", async () => {
+  it("offers seven tools, marking the two that call the model as not read-only", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "controls_list",
       "controls_map",
+      "policy_coverage",
       "policy_list",
       "policy_search",
       "policy_sections",
@@ -83,6 +84,7 @@ describe("MCP server", () => {
     const readOnly = tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name);
     expect(readOnly.sort()).toEqual([
       "controls_list",
+      "policy_coverage",
       "policy_list",
       "policy_search",
       "policy_sections",
@@ -130,6 +132,17 @@ describe("MCP server", () => {
       dropped: 0,
       model: "fake-model",
     });
+  });
+
+  it("policy_coverage combines stored analyses", async () => {
+    await call("controls_map", { documentId });
+    const result = await call("policy_coverage");
+    const coverage = result.structuredContent as Coverage;
+    expect(coverage.policies).toEqual([
+      { id: documentId, title: "Access Control Policy", analysis: "current" },
+    ]);
+    expect(coverage.controls.find((c) => c.controlId === "A.5.15")?.status).toBe("covered");
+    expect(coverage.totals.covered).toBe(1);
   });
 
   it("policy_suggest returns a checked suggestion", async () => {
