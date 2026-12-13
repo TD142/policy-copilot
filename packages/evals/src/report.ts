@@ -1,3 +1,4 @@
+import type { ClosureAttempt } from "./closure.ts";
 import type { Score } from "./score.ts";
 
 /**
@@ -6,6 +7,9 @@ import type { Score } from "./score.ts";
  * the unit tests already cover.
  */
 export const THRESHOLDS = { recall: 0.7, precision: 0.7, citationHitRate: 0.7 } as const;
+
+/** Share of accepted suggestions that must leave their control covered, citing the new text. */
+export const CLOSURE_THRESHOLD = 0.7;
 
 export type SampleResult = { sample: string; runs: Score[] };
 
@@ -29,12 +33,40 @@ export const totals = (results: SampleResult[]) => {
   };
 };
 
-export const failures = (results: SampleResult[]): string[] => {
+export const closureRate = (attempts: readonly ClosureAttempt[]) =>
+  attempts.length ? attempts.filter((a) => a.outcome === "closed").length / attempts.length : 1;
+
+export const failures = (results: SampleResult[], closure: readonly ClosureAttempt[]): string[] => {
   const t = totals(results);
-  return (Object.keys(THRESHOLDS) as (keyof typeof THRESHOLDS)[])
+  const missed = (Object.keys(THRESHOLDS) as (keyof typeof THRESHOLDS)[])
     .filter((key) => t[key] < THRESHOLDS[key])
     .map((key) => `${key} ${pct(t[key])} is below ${pct(THRESHOLDS[key])}`);
+  const rate = closureRate(closure);
+  if (rate < CLOSURE_THRESHOLD)
+    missed.push(`gaps closed ${pct(rate)} is below ${pct(CLOSURE_THRESHOLD)}`);
+  return missed;
 };
+
+const renderClosure = (attempts: readonly ClosureAttempt[]) => [
+  "## Closing gaps",
+  "",
+  "For up to three gaps or partial mappings per sample (from the first run), the suggested " +
+    "wording is accepted and the policy analysed again. **Closed** means the control is now " +
+    "covered and cites the new text; **improved** means a gap became a partial mapping; " +
+    "**uncited** means it was mapped, but not because of the new text; **rejected** means " +
+    "the suggestion failed the anchor check. **Lost** lists controls the re-analysis no " +
+    "longer maps, which includes the analysis's own run-to-run variation.",
+  "",
+  `Closed: **${pct(closureRate(attempts))}** of ${attempts.length} (threshold ${pct(CLOSURE_THRESHOLD)}).`,
+  "",
+  "| Sample | Control | Was | Outcome | Lost |",
+  "|---|---|---|---|---|",
+  ...attempts.map(
+    (a) =>
+      `| ${a.sample} | ${a.controlId} | ${a.startedAs} | ${a.outcome} | ${a.lost.join(", ") || "—"} |`,
+  ),
+  "",
+];
 
 /** "A.5.3 (2/3)": how many runs each id appeared in. */
 const tally = (lists: string[][]) => {
@@ -45,6 +77,7 @@ const tally = (lists: string[][]) => {
 
 export const renderReport = (
   results: SampleResult[],
+  closure: readonly ClosureAttempt[],
   meta: { model: string; date: string; runsPerSample: number },
 ) => {
   const t = totals(results);
@@ -52,7 +85,7 @@ export const renderReport = (
   const divider = `|---|${METRICS.map(() => "---:").join("|")}|---:|`;
   const row = (sample: string, runs: Score[]) =>
     `| ${sample} | ${METRICS.map(([, key]) => pct(mean(runs.map((s) => s[key])))).join(" | ")} | ${mean(runs.map((s) => s.dropped)).toFixed(1)} |`;
-  const failed = failures(results);
+  const failed = failures(results, closure);
 
   return [
     "# Eval report",
@@ -66,7 +99,7 @@ export const renderReport = (
     ...results.map((r) => row(r.sample, r.runs)),
     `| **All** | ${METRICS.map(([, key]) => `**${pct(t[key])}**`).join(" | ")} | |`,
     "",
-    `Thresholds: recall ≥ ${pct(THRESHOLDS.recall)}, precision ≥ ${pct(THRESHOLDS.precision)}, citation hits ≥ ${pct(THRESHOLDS.citationHitRate)}.`,
+    `Thresholds: recall ≥ ${pct(THRESHOLDS.recall)}, precision ≥ ${pct(THRESHOLDS.precision)}, citation hits ≥ ${pct(THRESHOLDS.citationHitRate)}, gaps closed ≥ ${pct(CLOSURE_THRESHOLD)}.`,
     failed.length ? `**Failed:** ${failed.join("; ")}.` : "**All thresholds met.**",
     "",
     "## Details",
@@ -82,5 +115,6 @@ export const renderReport = (
       `- Listed as a gap although expected as covered: ${tally(r.runs.map((s) => s.contradictoryGaps))}`,
       "",
     ]),
+    ...renderClosure(closure),
   ].join("\n");
 };

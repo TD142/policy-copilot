@@ -89,6 +89,16 @@ Latest run (Claude Sonnet 4.6 on Bedrock), from [`packages/evals/report.md`](pac
 | Precision (mapped controls that were expected or acceptable) | 100% | ≥ 70% |
 | Citation hit rate (expected controls citing a labelled paragraph) | 96% | ≥ 70% |
 | Valid citations before grounding | 100% | — |
+| Gaps closed by an accepted suggestion (12 tried) | 100% | ≥ 70% |
+
+**Closing gaps** is a closed loop over the suggestion feature: for up to three gaps or partial
+mappings per sample, the eval asks for wording, applies it exactly as the editor's Accept would,
+analyses the changed policy again, and counts it closed only if the control is now covered *and*
+cites the new text. It also lists controls the re-analysis stopped mapping. In the latest run
+those were all controls labelled merely acceptable (A.5.11, A.6.1), within normal run-to-run
+variation, so no suggestion knocked out an expected mapping. The caveat: the same model writes
+the wording and then judges it, so this proves the loop is consistent, not that an auditor would
+agree.
 
 Each label also records the start of the paragraph it cites, and a unit test checks it against
 the sample, so a change in how the importer numbers blocks can't silently point the labels at

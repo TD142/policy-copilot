@@ -210,8 +210,12 @@ Goal: what the editor shows is what Word shows, and what is exported is what the
   - optional **LLM-judge** score (1–5) on rationale quality, with the judge prompt in repo.
 - Labels also list `acceptable` controls (fine to map, not required); anything else mapped
   counts against precision. Each sample runs 3 times (`EVAL_RUNS`); figures are means.
-- Output `packages/evals/report.md` (table per sample + totals). CI fails if recall < 0.7, precision
-  < 0.7 or post-grounding citation validity < 1.0 (tune after first runs).
+- **Closing gaps**: for up to three gaps or partial mappings per sample (from the first run),
+  request a suggestion, apply it to the blocks as the editor's Accept would, re-analyse, and
+  count it closed if the control is now covered and cites the new text. Also reports controls
+  the re-analysis stopped mapping.
+- Output `packages/evals/report.md` (table per sample + totals + closing gaps). CI fails if
+  recall, precision, citation hit rate or gaps closed is below 0.7.
 - CI runs evals only on `main` and when `EVALS_AWS_*` secrets (Bedrock-only IAM user) exist;
   unit tests always.
 

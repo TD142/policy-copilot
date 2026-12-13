@@ -88,7 +88,9 @@ const callModel = async <R extends { stop_reason: string | null; parsed_output: 
   return response as R & { parsed_output: NonNullable<R["parsed_output"]> };
 };
 
-export const createAnalyser = (options: { client?: AnthropicBedrock; model?: string } = {}) => {
+export const createAnalyser = (
+  options: { client?: AnthropicBedrock; model?: string; maxRetries?: number } = {},
+) => {
   // Created on first use, so the API can start without AWS credentials until someone analyses.
   // Credentials come from the standard AWS chain (AWS_PROFILE, AWS_REGION).
   let client = options.client;
@@ -97,7 +99,7 @@ export const createAnalyser = (options: { client?: AnthropicBedrock; model?: str
 
   /** Ids in the result are unchecked: run it through `ground()` before trusting it. */
   const analyse = async (input: AnalysisInput) => {
-    const bedrock = (client ??= new AnthropicBedrock());
+    const bedrock = (client ??= new AnthropicBedrock({ maxRetries: options.maxRetries }));
     const response = await callModel("analysis", () =>
       bedrock.beta.messages.parse({
         model,
@@ -113,7 +115,7 @@ export const createAnalyser = (options: { client?: AnthropicBedrock; model?: str
 
   /** Drafts wording for one control. The anchor is unchecked: run `checkSuggestion` on it. */
   const suggest = async ({ title, blocks, control, current }: SuggestionInput) => {
-    const bedrock = (client ??= new AnthropicBedrock());
+    const bedrock = (client ??= new AnthropicBedrock({ maxRetries: options.maxRetries }));
     const response = await callModel("suggestion", () =>
       bedrock.beta.messages.parse({
         model,
