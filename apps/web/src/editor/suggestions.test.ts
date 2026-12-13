@@ -78,10 +78,11 @@ describe("suggestions", () => {
 
   it("can be undone like any edit", () => {
     const e = open();
-    const before = e.getJSON();
+    const before = e.getJSON().content;
     applySuggestion(e, suggestion("replace", "b-002"));
     e.commands.undo();
-    expect(e.getJSON()).toEqual(before);
+    // The text comes back; the record of the highest block id ever used deliberately doesn't.
+    expect(e.getJSON().content).toEqual(before);
   });
 
   it("refuses a suggestion whose anchor has been deleted", () => {

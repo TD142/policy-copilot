@@ -19,6 +19,10 @@ export const formatBlockId = (n: number) => `b-${String(n).padStart(3, "0")}`;
  * Keeps a stable, unique `blockId` on every paragraph and heading. Imported ids are kept as they
  * are, so citations stay valid. A new block, or the second half of a split one (which inherits
  * its parent's attributes), gets the next unused number.
+ *
+ * Numbers are never reused: the document records the highest id it has ever had
+ * (`highestBlockId` on the doc node), so a deleted block's id can't come back on new text that
+ * an old analysis would then appear to cite.
  */
 export const BlockId = Extension.create({
   name: "blockId",
@@ -36,6 +40,7 @@ export const BlockId = Extension.create({
           },
         },
       },
+      { types: ["doc"], attributes: { highestBlockId: { default: 0, rendered: false } } },
     ];
   },
 
@@ -43,13 +48,19 @@ export const BlockId = Extension.create({
     return [
       new Plugin({
         key: new PluginKey("blockId"),
-        appendTransaction: (transactions, _old, state) => {
+        appendTransaction: (transactions, old, state) => {
           if (!transactions.some((tr) => tr.docChanged)) return null;
 
-          let highest = 0;
-          state.doc.descendants((node) => {
-            highest = Math.max(highest, blockNumber(node.attrs.blockId));
-          });
+          // Includes the document before this change, so an id deleted just now still counts.
+          let highest = Math.max(
+            Number(state.doc.attrs.highestBlockId) || 0,
+            Number(old.doc.attrs.highestBlockId) || 0,
+          );
+          for (const doc of [old.doc, state.doc]) {
+            doc.descendants((node) => {
+              highest = Math.max(highest, blockNumber(node.attrs.blockId));
+            });
+          }
 
           // Blocks sharing an id, in document order. A valid id stays with the first holder that
           // has text: pressing Enter at the start of a paragraph leaves the original attributes on
@@ -67,12 +78,12 @@ export const BlockId = Extension.create({
             const keeper = group.find((h) => h.node.textContent.length > 0) ?? group[0];
             for (const h of group) if (h !== keeper) needIds.push(h.pos);
           }
-          if (!needIds.length) return null;
-
           const tr = state.tr;
           needIds.sort((a, b) => a - b);
           for (const pos of needIds) tr.setNodeAttribute(pos, "blockId", formatBlockId(++highest));
-          return tr;
+          if (highest !== state.doc.attrs.highestBlockId)
+            tr.setDocAttribute("highestBlockId", highest);
+          return tr.steps.length ? tr : null;
         },
       }),
     ];

@@ -1,7 +1,7 @@
 import type { PolicyDocument } from "@policy-copilot/core";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { useCallback, useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useBlocker, useLocation, useParams } from "react-router";
 import { AnalysisPanel } from "../components/AnalysisPanel.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
 import { ImportWarnings } from "../components/ImportWarnings.tsx";
@@ -15,11 +15,16 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
   const save = useSaveDocument(doc.id);
   const [dirty, setDirty] = useState(false);
   const [showIds, setShowIds] = useState(false);
+  // Counts edits, so a save that finishes after more typing doesn't mark that typing as saved.
+  const edits = useRef(0);
 
   const editor = useEditor({
     extensions: editorExtensions,
     content: doc.content,
-    onUpdate: () => setDirty(true),
+    onUpdate: () => {
+      edits.current++;
+      setDirty(true);
+    },
     editorProps: { attributes: { "aria-label": `${doc.title}, editable document` } },
   });
 
@@ -29,14 +34,22 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
   const { mutate, isPending } = save;
   const saveNow = useCallback(() => {
     if (!editor || !dirty || isPending) return;
-    mutate(editor.getJSON(), { onSuccess: () => setDirty(false) });
+    const sent = edits.current;
+    mutate(editor.getJSON(), {
+      onSuccess: () => {
+        if (edits.current === sent) setDirty(false);
+      },
+    });
   }, [editor, dirty, isPending, mutate]);
 
   const saveIfDirty = async () => {
     if (!editor || !dirty) return;
+    const sent = edits.current;
     await save.mutateAsync(editor.getJSON());
-    setDirty(false);
+    if (edits.current === sent) setDirty(false);
   };
+
+  const blocker = useBlocker(dirty);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -96,6 +109,30 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
           </div>
         </div>
       </div>
+
+      {blocker.state === "blocked" && (
+        <div
+          role="alertdialog"
+          aria-label="Unsaved changes"
+          className="flex items-center gap-4 border-b border-warn/30 bg-warn-soft px-5 py-2 text-sm text-warn"
+        >
+          <span>You have unsaved changes.</span>
+          <button
+            type="button"
+            onClick={() => blocker.reset()}
+            className="font-medium underline-offset-2 hover:underline"
+          >
+            Stay
+          </button>
+          <button
+            type="button"
+            onClick={() => blocker.proceed()}
+            className="font-medium underline-offset-2 hover:underline"
+          >
+            Leave without saving
+          </button>
+        </div>
+      )}
 
       <div className="flex items-start">
         <main className="min-w-0 flex-1 overflow-x-auto">

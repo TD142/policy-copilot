@@ -29,7 +29,12 @@ export const useUploadDocument = () => {
 export const useSaveDocument = (id: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (content: TipTapNode) => api.saveDocument(id, content),
+    mutationFn: (content: TipTapNode) => {
+      // The version this tab last loaded or saved; the server refuses the save if it has moved on.
+      const base = queryClient.getQueryData<PolicyDocument>(keys.document(id))?.updatedAt;
+      if (!base) throw new Error("The document has not loaded yet.");
+      return api.saveDocument(id, content, base);
+    },
     onSuccess: (saved: PolicyDocument) => {
       queryClient.setQueryData(keys.document(id), saved);
       return Promise.all([

@@ -89,6 +89,31 @@ describe("BlockId", () => {
     expect(findBlockIdProblems(e.getJSON())).toEqual([]);
   });
 
+  it("never reuses the id of a deleted block", () => {
+    const e = open({ type: "doc", content: [para("b-001", "Keep"), para("b-002", "Delete me")] });
+    const second = e.state.doc.child(0).nodeSize;
+    e.commands.deleteRange({ from: second, to: e.state.doc.content.size });
+    e.commands.insertContentAt(e.state.doc.content.size, {
+      type: "paragraph",
+      content: [{ type: "text", text: "New" }],
+    });
+
+    expect(blocks(e)).toEqual([
+      ["b-001", "Keep"],
+      ["b-003", "New"],
+    ]);
+    expect(e.getJSON().attrs?.highestBlockId).toBe(3);
+  });
+
+  it("continues from the highest id the document has ever had", () => {
+    const e = open({ type: "doc", attrs: { highestBlockId: 40 }, content: [para("b-001", "A")] });
+    e.commands.insertContentAt(e.state.doc.content.size, {
+      type: "paragraph",
+      content: [{ type: "text", text: "B" }],
+    });
+    expect(blocks(e).at(-1)).toEqual(["b-041", "B"]);
+  });
+
   it("does not touch ids when nothing structural changes", () => {
     const e = open({ type: "doc", content: [para("b-007", "Keep"), para("b-003", "Order")] });
     cursorAt(e, 0, 4);

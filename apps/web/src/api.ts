@@ -45,11 +45,11 @@ export const api = {
     return request("/documents", UploadResultSchema, { method: "POST", body: form });
   },
 
-  saveDocument: (id: string, content: TipTapNode) =>
+  saveDocument: (id: string, content: TipTapNode, baseUpdatedAt: string) =>
     request(`/documents/${id}`, PolicyDocumentSchema, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content }),
+      body: JSON.stringify({ content, baseUpdatedAt }),
     }),
 
   getFramework: () => request("/framework", z.array(ControlSchema)),
