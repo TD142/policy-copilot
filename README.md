@@ -1,14 +1,146 @@
 # Policy Copilot
 
 Import a Word security policy, edit it in the browser, and map it to ISO/IEC 27001:2022
-Annex A controls with grounded, cited AI suggestions. Also available to Claude (or any MCP
-client) as an MCP server.
+Annex A controls. Every suggestion cites the paragraphs it relies on, every id is checked
+against the document and the framework before anyone sees it, and an eval suite measures how
+good the suggestions are. The same tools are available to Claude, or any MCP client, through
+an MCP server.
 
-_Full README coming with milestone 8._
+![The editor with the ISO 27001 mapping panel](docs/screenshot.jpg)
+
+## What it does
+
+- **Imports .docx** with a from-scratch OpenXML converter: headings (through style
+  inheritance), bold/italic/underline, bullet and numbered lists from `numbering.xml`, tables,
+  and Word's pagination rules. Anything it can't represent is reported as a warning, not a
+  failure.
+- **Edits in TipTap** on an A4 page. Every paragraph and heading carries a stable block id
+  (`b-012`) that survives editing, so citations stay valid.
+- **Maps to Annex A** with Claude: which controls the policy covers or partly covers, why, and
+  which paragraphs show it, plus relevant controls it misses. Clicking a citation scrolls to
+  and highlights the paragraph.
+- **Exposes it over MCP**: five read-only tools for listing, outlining and searching policies,
+  listing controls and running the mapping.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph web["apps/web · React + TipTap"]
+    editor[Editor] --- panel[Mapping panel]
+  end
+  subgraph api["apps/api · Fastify"]
+    routes[HTTP routes] --> services
+    mcp[MCP server · stdio] --> services
+    services[Services] --> repos[Repositories · Drizzle]
+  end
+  web -- REST --> routes
+  claude[Claude Desktop / Code] -- MCP --> mcp
+  repos --> pg[(Postgres)]
+  services --> importer[packages/importer<br/>.docx → TipTap JSON]
+  services --> llm[packages/llm<br/>Claude on Bedrock]
+  services --> core[packages/core<br/>schemas · framework · grounding]
+  evals[packages/evals] --> llm
+  evals --> core
+```
+
+| Package | Role |
+|---|---|
+| `packages/core` | Zod schemas shared by every layer, the Annex A list (ids, themes, titles only), block indexing, `ground()` |
+| `packages/importer` | .docx → TipTap JSON + block index + warnings |
+| `packages/llm` | Prompt, structured-output call to Claude on Amazon Bedrock, cache key |
+| `packages/evals` | Labelled cases, scoring, report, CI threshold |
+| `apps/api` | Fastify REST API and MCP server over the same services; Postgres via Drizzle |
+| `apps/web` | Vite + React + TipTap + TanStack Query + Tailwind |
+
+## How an analysis is kept honest
+
+1. **The model only sees ids it may use.** The prompt lists the 93 Annex A controls and the
+   policy as numbered blocks (`[b-012] (paragraph) Access is reviewed quarterly…`).
+2. **Structured outputs** constrain the reply to the analysis schema, so it always parses.
+3. **Grounding** (`packages/core/src/grounding.ts`) then checks the ids. A mapping is dropped if
+   its control isn't in Annex A, if it cites nothing, or if *any* citation isn't a block in the
+   document; one invented citation means the others can't be trusted either. Gaps with unknown
+   controls are dropped. The number dropped is stored and shown.
+4. **Evals** measure what grounding can't: whether the right controls were mapped, citing the
+   right paragraphs.
+
+Prompt instructions alone ("don't make up ids") reduce invention; checking the ids afterwards
+makes it impossible for an invented one to reach the user, and counting drops shows how often
+the model tried.
+
+## Evals
+
+Four sample policies written for this repo, labelled by hand: 26 expected mappings, each with
+the paragraphs that should be cited, plus controls that are acceptable to map and controls that
+must not be. Each sample runs three times and the figures are means.
+
+Latest run (Claude Sonnet 4.6 on Bedrock), from [`packages/evals/report.md`](packages/evals/report.md):
+
+| Metric | Result | CI threshold |
+|---|---:|---:|
+| Recall (expected controls mapped) | 96% | ≥ 70% |
+| Precision (mapped controls that were expected or acceptable) | 100% | ≥ 70% |
+| Citation hit rate (expected controls citing a labelled paragraph) | 96% | — |
+| Valid citations before grounding | 100% | — |
+| Valid citations after grounding | 100% | = 100% |
+
+The one consistent miss: the incident policy's "report to the ICO within 72 hours" is labelled
+as A.5.5 *Contact with authorities*; the model lists A.5.5 as a gap every time, reading the
+control as maintaining contacts rather than notifying. That's a defensible reading, and the
+label is kept rather than changed to suit the model.
+
+**Limits.** The labels are mine, not an auditor's, and the samples are short and clearly
+written, so these numbers say the pipeline works rather than that it's ready for real audits.
+Harder cases (long policies, vague wording, distractor sections) are the obvious next step.
+
+Run them with `pnpm -s evals`. CI runs them on `main` when Bedrock credentials are set as
+secrets.
+
+## Design decisions and trade-offs
+
+- **Ids, not quotes.** Citing block ids makes citations checkable with a set lookup; quoting
+  text would need fuzzy matching and still couldn't prove the quote is from this document.
+- **Whole document in one call.** Policies are a few pages, so the full text fits easily; no
+  RAG or vector store. Long documents would need chunking by section.
+- **Cached analyses.** Results are stored by a hash of the block text, model and prompt
+  version. Formatting changes don't change the blocks, so they don't trigger (or pay for) a new
+  analysis. The control list is prompt-cached across documents.
+- **Bedrock, not the Anthropic API.** Runs on my own AWS account with IAM credentials, so
+  there's no API key in the project. Server-side refusal fallbacks aren't available there; a
+  refusal returns `502 ANALYSIS_FAILED`.
+- **Structured outputs, not a forced tool call.** Current Claude models reject a forced
+  `tool_choice`; structured outputs give the same typed result.
+- **One set of services, two front doors.** HTTP routes and MCP tools are thin adapters over
+  the same services, so behaviour and errors match. Domain errors map to HTTP status codes in
+  one place.
+- **MCP tool names use underscores.** Claude's API doesn't accept dots in tool names.
+- **Importer written from scratch** (`jszip` + `fast-xml-parser`) rather than using a
+  conversion library, to keep block ids and Word's pagination properties under control.
+
+## Running it
+
+Needs Node 22.18+, pnpm and Docker.
+
+```sh
+pnpm install
+cp .env.example .env    # set AWS_PROFILE / AWS_REGION for Bedrock
+pnpm db:up              # Postgres on localhost:5434
+pnpm dev                # web on http://localhost:5173, API on http://127.0.0.1:3001 (docs at /docs)
+```
+
+| Command | |
+|---|---|
+| `pnpm test` | Unit and API tests (no model calls) |
+| `pnpm lint` / `pnpm typecheck` | ESLint + Prettier / TypeScript |
+| `pnpm -s evals` | Eval suite against the real model |
+| `pnpm analyse:sample [file.docx]` | One analysis, printed with token use |
+| `pnpm -s mcp` | MCP server on stdio |
+
+The analysis needs AWS credentials with access to Claude on Bedrock (`bedrock:InvokeModel` on
+the EU Sonnet inference profile). Everything else runs without them.
 
 ## MCP server
-
-The MCP server exposes the same services as the HTTP API, over stdio:
 
 | Tool | Input | Returns |
 |---|---|---|
@@ -18,14 +150,11 @@ The MCP server exposes the same services as the HTTP API, over stdio:
 | `controls_list` | `theme?` | Annex A controls (id, theme, title) |
 | `controls_map` | `documentId` | The grounded analysis: mappings with citations, gaps, drop count |
 
-Run it with `pnpm -s mcp` (the `-s` keeps pnpm's own output off stdout, which carries the
-protocol). It needs the database running (`pnpm db:up`) and `.env` set up; `controls_map`
-also needs AWS credentials for Bedrock.
+It needs the database running and `.env` set up. Use `pnpm -s mcp` (the `-s` keeps pnpm's own
+output off stdout, which carries the protocol), or point a client at Node directly.
 
-### Claude Desktop
-
-Add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, with absolute
-paths for your machine (`which node` gives the first one), then restart Claude Desktop:
+**Claude Desktop:** add to `~/Library/Application Support/Claude/claude_desktop_config.json`
+with absolute paths (`which node` gives the first), then restart it:
 
 ```json
 {
@@ -42,11 +171,20 @@ paths for your machine (`which node` gives the first one), then restart Claude D
 }
 ```
 
-Node 22.18 or later is required (it runs the TypeScript directly).
-
-### Claude Code
+**Claude Code:**
 
 ```sh
 claude mcp add policy-copilot -- node --env-file="$PWD/.env" \
   --disable-warning=ExperimentalWarning "$PWD/apps/api/src/mcp.ts"
 ```
+
+## Not in v1
+
+Auth and multiple users, PDF import, export back to .docx/PDF, and pagination that matches
+Word page for page. The importer already keeps Word's page-break properties for the last two.
+
+## Data
+
+The sample policies are fictional and written for this repo. The framework data is the public
+list of ISO/IEC 27001:2022 Annex A control ids, themes and titles; no control text from the
+standard is included.
