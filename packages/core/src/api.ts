@@ -21,7 +21,33 @@ export const UploadResultSchema = z.object({
 });
 export type UploadResult = z.infer<typeof UploadResultSchema>;
 
-export const SaveDocumentSchema = z.object({ content: TipTapNodeSchema });
+/** Deeper than any real document; checked before parsing, which recurses once per level. */
+export const MAX_DOCUMENT_DEPTH = 64;
+
+const depthOf = (value: unknown): number => {
+  let deepest = 0;
+  const stack: [unknown, number][] = [[value, 1]];
+  while (stack.length) {
+    const [node, depth] = stack.pop() as [unknown, number];
+    deepest = Math.max(deepest, depth);
+    if (deepest > MAX_DOCUMENT_DEPTH) return deepest;
+    const content = (node as { content?: unknown } | null)?.content;
+    if (Array.isArray(content)) for (const child of content) stack.push([child, depth + 1]);
+  }
+  return deepest;
+};
+
+export const SaveDocumentSchema = z.object({
+  content: z
+    .unknown()
+    .refine((value) => depthOf(value) <= MAX_DOCUMENT_DEPTH, {
+      message: `The document is nested more than ${MAX_DOCUMENT_DEPTH} levels deep.`,
+    })
+    .pipe(TipTapNodeSchema)
+    .refine((node) => node.type === "doc", { message: "The content must be a doc node." }),
+  /** The `updatedAt` the client last loaded; the save is refused if the document has changed since. */
+  baseUpdatedAt: z.iso.datetime(),
+});
 export type SaveDocument = z.infer<typeof SaveDocumentSchema>;
 
 /** The most recent analysis, and whether it was made from the document's current text. */

@@ -4,6 +4,9 @@
  */
 export class NotFoundError extends Error {}
 
+/** The client acted on a version that has since changed, e.g. a save from another tab. */
+export class ConflictError extends Error {}
+
 export class InvalidInputError extends Error {
   /** A stable code clients can branch on, e.g. INVALID_DOCX. */
   readonly code: string;

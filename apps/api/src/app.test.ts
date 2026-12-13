@@ -145,7 +145,7 @@ describe("PUT /documents/:id", () => {
     const response = await app.inject({
       method: "PUT",
       url: `/documents/${doc.id}`,
-      payload: { content: edited(doc) },
+      payload: { content: edited(doc), baseUpdatedAt: doc.updatedAt },
     });
 
     expect(response.statusCode).toBe(200);
@@ -170,7 +170,7 @@ describe("PUT /documents/:id", () => {
     const response = await app.inject({
       method: "PUT",
       url: `/documents/${doc.id}`,
-      payload: { content },
+      payload: { content, baseUpdatedAt: doc.updatedAt },
     });
 
     expect(response.statusCode).toBe(400);
@@ -182,17 +182,57 @@ describe("PUT /documents/:id", () => {
     const response = await app.inject({
       method: "PUT",
       url: `/documents/${doc.id}`,
-      payload: { content: "hello" },
+      payload: { content: "hello", baseUpdatedAt: doc.updatedAt },
     });
     expect(response.statusCode).toBe(400);
     expect(response.json().error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("refuses a save based on an older version, so another tab's work isn't overwritten", async () => {
+    const doc = await uploadSample();
+    const first = await app.inject({
+      method: "PUT",
+      url: `/documents/${doc.id}`,
+      payload: { content: edited(doc), baseUpdatedAt: doc.updatedAt },
+    });
+    expect(first.statusCode).toBe(200);
+
+    const second = await app.inject({
+      method: "PUT",
+      url: `/documents/${doc.id}`,
+      payload: { content: doc.content, baseUpdatedAt: doc.updatedAt },
+    });
+
+    expect(second.statusCode).toBe(409);
+    expect(second.json().error.code).toBe("CONFLICT");
+    const stored = await app.inject({ method: "GET", url: `/documents/${doc.id}` });
+    expect(stored.json()).toEqual(first.json());
+  });
+
+  it("rejects content nested too deeply, or not rooted in a doc node", async () => {
+    const doc = await uploadSample();
+    let deep: TipTapNode = { type: "paragraph" };
+    for (let i = 0; i < 1000; i++) deep = { type: "blockquote", content: [deep] };
+    const put = (content: unknown) =>
+      app.inject({
+        method: "PUT",
+        url: `/documents/${doc.id}`,
+        payload: { content, baseUpdatedAt: doc.updatedAt },
+      });
+
+    const tooDeep = await put({ type: "doc", content: [deep] });
+    const notDoc = await put({ type: "paragraph" });
+
+    expect(tooDeep.statusCode).toBe(400);
+    expect(tooDeep.json().error.code).toBe("VALIDATION_ERROR");
+    expect(notDoc.statusCode).toBe(400);
   });
 
   it("returns 404 for an unknown id", async () => {
     const response = await app.inject({
       method: "PUT",
       url: "/documents/nope",
-      payload: { content: { type: "doc", content: [] } },
+      payload: { content: { type: "doc", content: [] }, baseUpdatedAt: new Date().toISOString() },
     });
     expect(response.statusCode).toBe(404);
   });
@@ -271,7 +311,11 @@ describe("POST /documents/:id/analyse", () => {
         },
       ],
     };
-    await app.inject({ method: "PUT", url: `/documents/${doc.id}`, payload: { content } });
+    await app.inject({
+      method: "PUT",
+      url: `/documents/${doc.id}`,
+      payload: { content, baseUpdatedAt: doc.updatedAt },
+    });
     expect((await latest()).json()).toEqual({ analysis: analysed, current: false });
     expect(analyse).toHaveBeenCalledTimes(1);
   });

@@ -63,9 +63,10 @@ export const documentRoutes =
           summary: "Save a document's content; its block index is rebuilt",
           params: DocumentParams,
           body: SaveDocumentSchema,
-          response: { 200: PolicyDocumentSchema, ...errorResponses },
+          response: { 200: PolicyDocumentSchema, ...errorResponses, 409: ApiErrorSchema },
         },
       },
-      (request) => documents.save(request.params.id, request.body.content),
+      (request) =>
+        documents.save(request.params.id, request.body.content, request.body.baseUpdatedAt),
     );
   };

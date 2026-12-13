@@ -69,7 +69,7 @@ const call = (name: string, args: Record<string, unknown> = {}) =>
   client.callTool({ name, arguments: args });
 
 describe("MCP server", () => {
-  it("offers the six read-only tools", async () => {
+  it("offers six tools, marking the two that call the model as not read-only", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "controls_list",
@@ -80,6 +80,13 @@ describe("MCP server", () => {
       "policy_suggest",
     ]);
     expect(tools.every((t) => t.description && t.outputSchema)).toBe(true);
+    const readOnly = tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name);
+    expect(readOnly.sort()).toEqual([
+      "controls_list",
+      "policy_list",
+      "policy_search",
+      "policy_sections",
+    ]);
   });
 
   it("policy_list returns stored documents", async () => {

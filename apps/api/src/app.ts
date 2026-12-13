@@ -11,7 +11,7 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import { InvalidInputError, NotFoundError } from "./errors.ts";
+import { ConflictError, InvalidInputError, NotFoundError } from "./errors.ts";
 import { analysisRoutes } from "./routes/analyses.ts";
 import { documentRoutes } from "./routes/documents.ts";
 import { frameworkRoutes } from "./routes/framework.ts";
@@ -49,6 +49,9 @@ export const buildApp = async ({
     }
     if (error instanceof NotFoundError) {
       return reply.code(404).send(apiError("NOT_FOUND", error.message));
+    }
+    if (error instanceof ConflictError) {
+      return reply.code(409).send(apiError("CONFLICT", error.message));
     }
     if (error instanceof AnalysisFailedError) {
       request.log.warn(error);

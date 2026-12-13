@@ -1,5 +1,5 @@
 import type { Block, DocumentSummary, PolicyDocument, TipTapNode } from "@policy-copilot/core";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/client.ts";
 import { documents } from "../db/schema.ts";
@@ -52,19 +52,40 @@ export const createDocumentRepository = (db: Database) => ({
     return row ? withIsoDates(row) : null;
   },
 
-  /** Replaces a document's content and block index. Null if there is no such document. */
+  /**
+   * Replaces a document's content and block index, but only if it is still at `baseUpdatedAt`
+   * (compared to the millisecond, as the ISO string carries). "missing" if there is no such
+   * document, "stale" if it has been saved since.
+   */
   update: async (
     id: string,
     content: TipTapNode,
     blocks: Block[],
-  ): Promise<PolicyDocument | null> => {
-    if (!isId(id)) return null;
+    baseUpdatedAt: string,
+  ): Promise<PolicyDocument | "missing" | "stale"> => {
+    if (!isId(id)) return "missing";
     const [row] = await db
       .update(documents)
-      .set({ content, blocks, updatedAt: new Date() })
-      .where(eq(documents.id, id))
+      // Always moves forward by at least a millisecond (the precision clients see), so two
+      // saves within the same millisecond still get different versions.
+      .set({
+        content,
+        blocks,
+        updatedAt: sql`greatest(now(), ${documents.updatedAt} + interval '1 millisecond')`,
+      })
+      .where(
+        and(
+          eq(documents.id, id),
+          sql`date_trunc('milliseconds', ${documents.updatedAt}) = ${new Date(baseUpdatedAt)}`,
+        ),
+      )
       .returning(documentColumns);
-    return row ? withIsoDates(row) : null;
+    if (row) return withIsoDates(row);
+    const [exists] = await db
+      .select({ id: documents.id })
+      .from(documents)
+      .where(eq(documents.id, id));
+    return exists ? "stale" : "missing";
   },
 });
 

@@ -114,7 +114,13 @@ export const createMcpServer = ({ documents, analyses }: Services) => {
         "seconds).",
       inputSchema: { documentId: DocumentId },
       outputSchema: AnalysisSchema,
-      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      // Not read-only: it calls a paid model and stores the result.
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
     },
     async ({ documentId }) => result(await analyses.analyse(documentId)),
   );
@@ -134,7 +140,8 @@ export const createMcpServer = ({ documents, analyses }: Services) => {
         controlId: z.string().describe("An Annex A control id, e.g. 'A.5.17'."),
       },
       outputSchema: SuggestionSchema,
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      // Calls a paid model, so clients shouldn't treat it as a free read.
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
     async ({ documentId, controlId }) => result(await analyses.suggest(documentId, controlId)),
   );

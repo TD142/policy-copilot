@@ -1,6 +1,6 @@
 import { deriveBlocks, findBlockIdProblems, type TipTapNode } from "@policy-copilot/core";
 import { ImportError, importDocx } from "@policy-copilot/importer";
-import { InvalidInputError, NotFoundError } from "../errors.ts";
+import { ConflictError, InvalidInputError, NotFoundError } from "../errors.ts";
 import type { DocumentRepository } from "../repositories/documents.ts";
 
 /** Document use cases, shared by the HTTP routes and (later) the MCP server. */
@@ -37,13 +37,21 @@ export const createDocumentService = (documents: DocumentRepository) => {
       return { document, warnings: imported.warnings };
     },
 
-    /** Replaces the content and rebuilds the block index. Ids must be valid and unique. */
-    save: async (id: string, content: TipTapNode) => {
+    /**
+     * Replaces the content and rebuilds the block index. Ids must be valid and unique, and the
+     * document must not have been saved since `baseUpdatedAt` (e.g. from another tab).
+     */
+    save: async (id: string, content: TipTapNode, baseUpdatedAt: string) => {
       const problems = findBlockIdProblems(content);
       if (problems.length) throw new InvalidInputError("INVALID_BLOCK_IDS", problems.join(" "));
-      const doc = await documents.update(id, content, deriveBlocks(content));
-      if (!doc) throw new NotFoundError(`No document with id ${id}.`);
-      return doc;
+      const result = await documents.update(id, content, deriveBlocks(content), baseUpdatedAt);
+      if (result === "missing") throw new NotFoundError(`No document with id ${id}.`);
+      if (result === "stale") {
+        throw new ConflictError(
+          "This policy has been saved somewhere else (another tab?) since you opened it. Reload to get the latest version; your changes here have not been saved.",
+        );
+      }
+      return result;
     },
   };
 };
