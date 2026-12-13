@@ -34,5 +34,23 @@
     "A.8.10",
     "A.8.30"
   ],
-  "mustNotMap": ["A.6.1", "A.7.2", "A.7.7", "A.8.5", "A.8.7"]
+  "mustNotMap": ["A.6.1", "A.7.2", "A.7.7", "A.8.5", "A.8.7"],
+  "citedText": {
+    "b-004": "Larchmere relies on suppliers for hostin",
+    "b-006": "Every supplier is placed in a tier when ",
+    "b-024": "The Procurement Manager and the Informat",
+    "b-026": "Contracts with Tier 1 and Tier 2 supplie",
+    "b-027": "confidentiality obligations that continu",
+    "b-028": "the security controls the supplier will ",
+    "b-029": "a duty to notify us of any security inci",
+    "b-030": "our right to audit, or to receive indepe",
+    "b-031": "return or secure deletion of our data wh",
+    "b-033": "Tier 1 suppliers must tell us before usi",
+    "b-035": "Cloud services are treated as suppliers ",
+    "b-036": "where data will be stored, and that this",
+    "b-037": "which security responsibilities sit with",
+    "b-038": "how we would retrieve our data and move ",
+    "b-041": "Supplier owners review Tier 1 and Tier 2",
+    "b-043": "Where a supplier makes a material change"
+  }
 }

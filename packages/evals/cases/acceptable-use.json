@@ -46,5 +46,22 @@
     "A.8.20",
     "A.8.24"
   ],
-  "mustNotMap": ["A.5.3", "A.5.19", "A.7.1", "A.8.13", "A.8.25"]
+  "mustNotMap": ["A.5.3", "A.5.19", "A.7.1", "A.8.13", "A.8.25"],
+  "citedText": {
+    "b-004": "Company devices, accounts and data are p",
+    "b-006": "You are responsible for the laptop and p",
+    "b-007": "keep the operating system and applicatio",
+    "b-008": "do not disable the antivirus, disk encry",
+    "b-009": "lock your screen whenever you leave your",
+    "b-010": "do not install software that has not bee",
+    "b-011": "Limited personal use is allowed, provide",
+    "b-013": "When working from home or in public plac",
+    "b-014": "make sure nobody can read your screen, a",
+    "b-015": "never leave devices unattended in cars o",
+    "b-016": "connect through the company VPN when usi",
+    "b-020": "Be cautious with links and attachments. ",
+    "b-021": "You must not use company systems to acce",
+    "b-023": "Information is labelled Public, Internal",
+    "b-024": "Keep your desk clear of papers containin"
+  }
 }

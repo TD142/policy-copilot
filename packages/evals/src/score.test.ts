@@ -16,6 +16,7 @@ const labels: EvalCase = {
   ],
   acceptable: ["A.5.1"],
   mustNotMap: ["A.8.13"],
+  citedText: { "b-002": "b-002", "b-003": "b-003" },
 };
 const mapping = (controlId: string, citations: string[]): Mapping => ({
   controlId,

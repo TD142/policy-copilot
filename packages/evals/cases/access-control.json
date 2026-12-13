@@ -42,5 +42,22 @@
     "A.8.4",
     "A.8.15"
   ],
-  "mustNotMap": ["A.5.23", "A.5.26", "A.7.11", "A.8.13", "A.8.24"]
+  "mustNotMap": ["A.5.23", "A.5.26", "A.7.11", "A.8.13", "A.8.24"],
+  "citedText": {
+    "b-004": "This policy sets out how Larchmere Analy",
+    "b-008": "Access is granted on the basis of least ",
+    "b-009": "Every user has a unique, named account. ",
+    "b-010": "Duties that could allow fraud or undetec",
+    "b-013": "Line managers request access through the",
+    "b-015": "When a person changes role, their manage",
+    "b-017": "All access is disabled by the end of the",
+    "b-019": "Multi-factor authentication is required ",
+    "b-020": "email and collaboration tools;",
+    "b-021": "all remote access, including the VPN;",
+    "b-022": "every administrator account.",
+    "b-023": "Passwords are at least 14 characters and",
+    "b-024": "Initial passwords are issued through a o",
+    "b-026": "Administrator rights are held on separat",
+    "b-028": "System owners review who has access to t"
+  }
 }

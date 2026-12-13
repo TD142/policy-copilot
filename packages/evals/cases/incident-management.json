@@ -42,5 +42,20 @@
     "A.8.15",
     "A.8.16"
   ],
-  "mustNotMap": ["A.5.12", "A.5.21", "A.7.7", "A.8.4", "A.8.28"]
+  "mustNotMap": ["A.5.12", "A.5.21", "A.7.7", "A.8.4", "A.8.28"],
+  "citedText": {
+    "b-004": "This policy makes sure security incident",
+    "b-006": "A security event is anything that may af",
+    "b-008": "The Information Security Lead owns this ",
+    "b-010": "Everyone must report suspected security ",
+    "b-012": "The Information Security Lead assesses e",
+    "b-026": "Contain the incident, for example by iso",
+    "b-027": "Preserve evidence:",
+    "b-028": "record what was seen, by whom and when;",
+    "b-029": "take copies of relevant logs before they",
+    "b-030": "keep a record of who has handled each it",
+    "b-031": "Eradicate the cause and restore affected",
+    "b-032": "Notify those who must be told. Personal ",
+    "b-034": "Within two weeks of closing a medium or "
+  }
 }

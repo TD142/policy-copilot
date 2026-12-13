@@ -10,5 +10,11 @@ export const EvalCaseSchema = z.object({
   expected: z.array(z.object({ controlId: z.string(), mustCiteAnyOf: z.array(z.string()).min(1) })),
   acceptable: z.array(z.string()),
   mustNotMap: z.array(z.string()),
+  /**
+   * The start of each labelled block's text. Block ids come from the importer, so if it ever
+   * numbers blocks differently, the labels would silently point at other paragraphs; the
+   * cases test checks these against the sample.
+   */
+  citedText: z.record(z.string(), z.string().min(1)),
 });
 export type EvalCase = z.infer<typeof EvalCaseSchema>;

@@ -1,6 +1,11 @@
 import type { Score } from "./score.ts";
 
-export const THRESHOLDS = { recall: 0.7, precision: 0.7, citationValidityAfter: 1 } as const;
+/**
+ * CI fails below these. Grounded citation validity is reported as a sanity check but not gated:
+ * it is computed from grounding's own output, so it can only fail if grounding is broken, which
+ * the unit tests already cover.
+ */
+export const THRESHOLDS = { recall: 0.7, precision: 0.7, citationHitRate: 0.7 } as const;
 
 export type SampleResult = { sample: string; runs: Score[] };
 
@@ -61,7 +66,7 @@ export const renderReport = (
     ...results.map((r) => row(r.sample, r.runs)),
     `| **All** | ${METRICS.map(([, key]) => `**${pct(t[key])}**`).join(" | ")} | |`,
     "",
-    `Thresholds: recall ≥ ${pct(THRESHOLDS.recall)}, precision ≥ ${pct(THRESHOLDS.precision)}, grounded citation validity = 100%.`,
+    `Thresholds: recall ≥ ${pct(THRESHOLDS.recall)}, precision ≥ ${pct(THRESHOLDS.precision)}, citation hits ≥ ${pct(THRESHOLDS.citationHitRate)}.`,
     failed.length ? `**Failed:** ${failed.join("; ")}.` : "**All thresholds met.**",
     "",
     "## Details",
