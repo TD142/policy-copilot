@@ -192,7 +192,10 @@ Goal: what the editor shows is what Word shows, and what is exported is what the
   document order until nothing moves (capped). The decision is a pure function
   `breakLine(lines, fits, rules) → lineIndex | null`, unit-tested on its own. The editor DOM
   carries `data-pagination="pending" | "settled"`.
-- **Export:** wait for `settled`, slice the editor into pages at the pagination breaks, clean
+- **Export (done, without pagination):** `GET /documents/:id/export.docx` writes the saved
+  content as OpenXML (`packages/exporter`, no docx library), A4 with explicit paragraph rules,
+  and Word paginates it. Tested by round trip: import(export(doc)) equals doc for every sample.
+- **Export with editor pagination (planned):** wait for `settled`, slice the editor into pages at the pagination breaks, clean
   ProseMirror artefacts, send the per-page content to the API.
   - `.docx`: the API builds OpenXML from the per-page content with an explicit page break at
     each page start, so Word paginates exactly as the editor did. Trade-off: those breaks are

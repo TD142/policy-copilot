@@ -1,4 +1,5 @@
 import type { PolicyDocument } from "@policy-copilot/core";
+import { useMutation } from "@tanstack/react-query";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useBlocker, useLocation, useParams } from "react-router";
@@ -9,7 +10,47 @@ import { editorExtensions } from "../editor/extensions.ts";
 import { Divider, FormattingToolbar } from "../editor/FormattingToolbar.tsx";
 import { usePendingSuggestions } from "../editor/usePendingSuggestions.ts";
 import { formatDateTime } from "../format.ts";
+import { api } from "../api.ts";
 import { useDocument, useSaveDocument } from "../queries.ts";
+
+/** Saves pending edits, then downloads the saved policy as a Word file. */
+const DownloadDocx = ({
+  doc,
+  saveIfDirty,
+}: {
+  doc: PolicyDocument;
+  saveIfDirty: () => Promise<void>;
+}) => {
+  const download = useMutation({
+    mutationFn: async () => {
+      await saveIfDirty();
+      const url = URL.createObjectURL(await api.exportDocx(doc.id));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${doc.title}.docx`;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+  });
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => download.mutate()}
+        disabled={download.isPending}
+        title={download.error?.message}
+        className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink hover:border-ink disabled:opacity-40"
+      >
+        {download.isPending ? "Preparing…" : "Download .docx"}
+      </button>
+      {download.isError && (
+        <span role="alert" className="text-xs text-danger">
+          Download failed
+        </span>
+      )}
+    </>
+  );
+};
 
 const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: string[] }) => {
   const save = useSaveDocument(doc.id);
@@ -98,6 +139,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
             <span aria-live="polite" className="text-xs text-muted">
               {status}
             </span>
+            <DownloadDocx doc={doc} saveIfDirty={saveIfDirty} />
             <button
               type="button"
               onClick={saveNow}

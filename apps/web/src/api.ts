@@ -22,17 +22,20 @@ export class ApiRequestError extends Error {
   }
 }
 
-/** Calls the API and validates the response against the shared schema. */
-const request = async <T>(path: string, schema: z.ZodType<T>, init?: RequestInit): Promise<T> => {
+/** Calls the API; a non-2xx response becomes an ApiRequestError with the API's message. */
+const call = async (path: string, init?: RequestInit): Promise<Response> => {
   const response = await fetch(`/api${path}`, init);
-  const body: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const parsed = ApiErrorSchema.safeParse(body);
-    throw parsed.success
-      ? new ApiRequestError(response.status, parsed.data.error.code, parsed.data.error.message)
-      : new ApiRequestError(response.status, "HTTP_ERROR", `Request failed (${response.status}).`);
-  }
-  return schema.parse(body);
+  if (response.ok) return response;
+  const parsed = ApiErrorSchema.safeParse(await response.json().catch(() => null));
+  throw parsed.success
+    ? new ApiRequestError(response.status, parsed.data.error.code, parsed.data.error.message)
+    : new ApiRequestError(response.status, "HTTP_ERROR", `Request failed (${response.status}).`);
+};
+
+/** Calls the API and validates the JSON response against the shared schema. */
+const request = async <T>(path: string, schema: z.ZodType<T>, init?: RequestInit): Promise<T> => {
+  const response = await call(path, init);
+  return schema.parse(await response.json().catch(() => null));
 };
 
 export const api = {
@@ -61,6 +64,8 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title }),
     }),
+
+  exportDocx: async (id: string) => (await call(`/documents/${id}/export.docx`)).blob(),
 
   deleteDocument: (id: string) => request(`/documents/${id}`, z.null(), { method: "DELETE" }),
 

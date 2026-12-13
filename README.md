@@ -22,6 +22,9 @@ an MCP server.
 - **Suggests wording** to close a gap or strengthen a partial mapping: a new paragraph or a
   rewrite of an existing one, in the policy's own voice and roles. Suggestions appear in the
   document like tracked changes, with Accept and Reject; nothing changes until you accept.
+- **Exports to Word**: the saved policy as a .docx (A4, real Word headings, lists and tables),
+  written from scratch as OpenXML. A test imports every exported sample and checks it comes
+  back identical.
 - **Shows coverage across all policies**: every Annex A control with its best status over all
   your policies (covered, partial, gap, not addressed), filterable, with links to the policies
   behind each, built from stored analyses without another model call.
@@ -44,6 +47,7 @@ flowchart LR
   claude[Claude Desktop / Code] -- MCP --> mcp
   repos --> pg[(Postgres)]
   services --> importer[packages/importer<br/>.docx → TipTap JSON]
+  services --> exporter[packages/exporter<br/>TipTap JSON → .docx]
   services --> llm[packages/llm<br/>Claude on Bedrock]
   services --> core[packages/core<br/>schemas · framework · grounding]
   evals[packages/evals] --> llm
@@ -54,6 +58,7 @@ flowchart LR
 |---|---|
 | `packages/core` | Zod schemas shared by every layer, the Annex A list (ids, themes, titles only), block indexing, `ground()` |
 | `packages/importer` | .docx → TipTap JSON + block index + warnings |
+| `packages/exporter` | TipTap JSON → .docx, written as OpenXML by hand; importing an export gives back the same document |
 | `packages/llm` | Prompt, structured-output call to Claude on Amazon Bedrock, cache key |
 | `packages/evals` | Labelled cases, scoring, report, CI threshold |
 | `apps/api` | Fastify REST API and MCP server over the same services; Postgres via Drizzle |
