@@ -12,7 +12,7 @@ import { AnalysisFailedError, type AnalysisInput, type SuggestionInput } from "@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.ts";
 import { connectDatabase } from "./db/client.ts";
-import { documents } from "./db/schema.ts";
+import { analyses, documents } from "./db/schema.ts";
 import { createAnalysisRepository } from "./repositories/analyses.ts";
 import { createDocumentRepository } from "./repositories/documents.ts";
 import { createAnalysisService } from "./services/analyses.ts";
@@ -236,6 +236,44 @@ describe("PUT /documents/:id", () => {
       url: "/documents/nope",
       payload: { content: { type: "doc", content: [] }, baseUpdatedAt: new Date().toISOString() },
     });
+    expect(response.statusCode).toBe(404);
+  });
+});
+
+describe("PATCH /documents/:id", () => {
+  const rename = (id: string, payload: unknown) =>
+    app.inject({ method: "PATCH", url: `/documents/${id}`, payload });
+
+  it("renames, trimming the title and leaving the content and version alone", async () => {
+    const doc = await uploadSample();
+    const response = await rename(doc.id, { title: "  Access Policy v2 " });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ ...doc, title: "Access Policy v2" });
+  });
+
+  it("rejects an empty title and an unknown document", async () => {
+    const doc = await uploadSample();
+    expect((await rename(doc.id, { title: "   " })).statusCode).toBe(400);
+    expect((await rename("nope", { title: "X" })).statusCode).toBe(404);
+  });
+});
+
+describe("DELETE /documents/:id", () => {
+  it("deletes the document and its analyses", async () => {
+    analyse.mockResolvedValue({ analysis: { mappings: [], gaps: [] }, model: "fake-model" });
+    const doc = await uploadSample();
+    await app.inject({ method: "POST", url: `/documents/${doc.id}/analyse` });
+
+    const response = await app.inject({ method: "DELETE", url: `/documents/${doc.id}` });
+
+    expect(response.statusCode).toBe(204);
+    expect(response.body).toBe("");
+    expect((await app.inject({ method: "GET", url: `/documents/${doc.id}` })).statusCode).toBe(404);
+    expect(await database.db.select().from(analyses)).toEqual([]);
+  });
+
+  it("returns 404 for an unknown document", async () => {
+    const response = await app.inject({ method: "DELETE", url: "/documents/nope" });
     expect(response.statusCode).toBe(404);
   });
 });

@@ -2,6 +2,7 @@ import {
   ApiErrorSchema,
   DocumentSummarySchema,
   PolicyDocumentSchema,
+  RenameDocumentSchema,
   SaveDocumentSchema,
   UploadResultSchema,
 } from "@policy-copilot/core";
@@ -68,5 +69,33 @@ export const documentRoutes =
       },
       (request) =>
         documents.save(request.params.id, request.body.content, request.body.baseUpdatedAt),
+    );
+
+    app.patch(
+      "/documents/:id",
+      {
+        schema: {
+          summary: "Rename a document",
+          params: DocumentParams,
+          body: RenameDocumentSchema,
+          response: { 200: PolicyDocumentSchema, ...errorResponses },
+        },
+      },
+      (request) => documents.rename(request.params.id, request.body.title),
+    );
+
+    app.delete(
+      "/documents/:id",
+      {
+        schema: {
+          summary: "Delete a document and its analyses",
+          params: DocumentParams,
+          response: { 204: z.null(), 404: ApiErrorSchema },
+        },
+      },
+      async (request, reply) => {
+        await documents.remove(request.params.id);
+        return reply.code(204).send(null);
+      },
     );
   };

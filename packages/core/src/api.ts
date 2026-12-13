@@ -50,6 +50,9 @@ export const SaveDocumentSchema = z.object({
 });
 export type SaveDocument = z.infer<typeof SaveDocumentSchema>;
 
+export const RenameDocumentSchema = z.object({ title: z.string().trim().min(1).max(200) });
+export type RenameDocument = z.infer<typeof RenameDocumentSchema>;
+
 /** The most recent analysis, and whether it was made from the document's current text. */
 export const LatestAnalysisSchema = z.object({
   analysis: AnalysisSchema.nullable(),

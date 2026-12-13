@@ -47,6 +47,32 @@ export const useSaveDocument = (id: string) => {
   });
 };
 
+export const useRenameDocument = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (title: string) => api.renameDocument(id, title),
+    onSuccess: (document) => {
+      queryClient.setQueryData(keys.document(id), document);
+      // The title is part of the analysis input, so the stored analysis is now stale.
+      void queryClient.invalidateQueries({ queryKey: keys.analysis(id) });
+      void queryClient.invalidateQueries({ queryKey: keys.coverage });
+      return queryClient.invalidateQueries({ queryKey: keys.documents, exact: true });
+    },
+  });
+};
+
+export const useDeleteDocument = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.deleteDocument(id),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: keys.document(id) });
+      void queryClient.invalidateQueries({ queryKey: keys.coverage });
+      return queryClient.invalidateQueries({ queryKey: keys.documents, exact: true });
+    },
+  });
+};
+
 /** The framework never changes while the app is open. */
 export const useFramework = () =>
   useQuery({ queryKey: keys.framework, queryFn: api.getFramework, staleTime: Infinity });

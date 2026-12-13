@@ -3,7 +3,7 @@ import { ImportError, importDocx } from "@policy-copilot/importer";
 import { ConflictError, InvalidInputError, NotFoundError } from "../errors.ts";
 import type { DocumentRepository } from "../repositories/documents.ts";
 
-/** Document use cases, shared by the HTTP routes and (later) the MCP server. */
+/** Document use cases, shared by the HTTP routes and the MCP server. */
 export const createDocumentService = (documents: DocumentRepository) => {
   const get = async (id: string) => {
     const doc = await documents.get(id);
@@ -35,6 +35,17 @@ export const createDocumentService = (documents: DocumentRepository) => {
         sourceName: file.name,
       });
       return { document, warnings: imported.warnings };
+    },
+
+    /** The title is part of what the model sees, so renaming makes the analysis stale. */
+    rename: async (id: string, title: string) => {
+      const doc = await documents.rename(id, title);
+      if (!doc) throw new NotFoundError(`No document with id ${id}.`);
+      return doc;
+    },
+
+    remove: async (id: string) => {
+      if (!(await documents.remove(id))) throw new NotFoundError(`No document with id ${id}.`);
     },
 
     /**

@@ -55,6 +55,15 @@ export const api = {
 
   getCoverage: () => request("/coverage", CoverageSchema),
 
+  renameDocument: (id: string, title: string) =>
+    request(`/documents/${id}`, PolicyDocumentSchema, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title }),
+    }),
+
+  deleteDocument: (id: string) => request(`/documents/${id}`, z.null(), { method: "DELETE" }),
+
   getFramework: () => request("/framework", z.array(ControlSchema)),
 
   getLatestAnalysis: (id: string) => request(`/documents/${id}/analysis`, LatestAnalysisSchema),

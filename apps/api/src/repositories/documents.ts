@@ -59,6 +59,27 @@ export const createDocumentRepository = (db: Database) => ({
     return row ? withIsoDates(row) : null;
   },
 
+  /** Content is untouched, so `updatedAt` is too: an open editor can still save. */
+  rename: async (id: string, title: string): Promise<PolicyDocument | null> => {
+    if (!isId(id)) return null;
+    const [row] = await db
+      .update(documents)
+      .set({ title })
+      .where(eq(documents.id, id))
+      .returning(documentColumns);
+    return row ? withIsoDates(row) : null;
+  },
+
+  /** Its analyses go with it (foreign key cascade). False if there was no such document. */
+  remove: async (id: string): Promise<boolean> => {
+    if (!isId(id)) return false;
+    const rows = await db
+      .delete(documents)
+      .where(eq(documents.id, id))
+      .returning({ id: documents.id });
+    return rows.length > 0;
+  },
+
   /**
    * Replaces a document's content and block index, but only if it is still at `baseUpdatedAt`
    * (compared to the millisecond, as the ISO string carries). "missing" if there is no such

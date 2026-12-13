@@ -163,7 +163,8 @@ README section: how to add it to Claude Desktop config, with a screenshot.
 
 ## 10. Web (`apps/web`)
 
-- Pages: document list + upload; document view (editor left, panel right); coverage.
+- Pages: document list + upload, with inline rename and delete (confirmed inline; analyses
+  are deleted with the policy); document view (editor left, panel right); coverage.
 - Coverage (`GET /coverage`): every Annex A control with its best status across all policies'
   latest stored analyses (covered > partial > gap > not addressed), grouped by theme, filterable
   by status, with links to the policies behind each. Policies never analysed or changed since
