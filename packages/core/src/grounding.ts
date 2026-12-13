@@ -10,17 +10,31 @@ export type GroundedAnalysis = ModelAnalysis & { dropped: number };
  * A mapping is dropped if its control id is unknown, if it cites nothing, or if any citation
  * is not a block in this document (one bad citation means we can't trust the rest). A gap is
  * dropped if its control id is unknown.
+ *
+ * Each control appears once: a repeat mapping is dropped, and so is a gap for a control that is
+ * already mapped (the policy can't both cover it and miss it). Repeated citations are merged.
  */
 export const ground = (analysis: ModelAnalysis, blocks: readonly Block[]): GroundedAnalysis => {
   const blockIds = new Set(blocks.map((b) => b.id));
+  const seen = new Set<string>();
 
-  const mappings = analysis.mappings.filter(
-    (m) =>
-      isControlId(m.controlId) &&
-      m.citations.length > 0 &&
-      m.citations.every((id) => blockIds.has(id)),
-  );
-  const gaps = analysis.gaps.filter((g) => isControlId(g.controlId));
+  const mappings = analysis.mappings
+    .filter((m) => {
+      const valid =
+        isControlId(m.controlId) &&
+        m.citations.length > 0 &&
+        m.citations.every((id) => blockIds.has(id)) &&
+        !seen.has(m.controlId);
+      if (valid) seen.add(m.controlId);
+      return valid;
+    })
+    .map((m) => ({ ...m, citations: [...new Set(m.citations)] }));
+
+  const gaps = analysis.gaps.filter((g) => {
+    const valid = isControlId(g.controlId) && !seen.has(g.controlId);
+    if (valid) seen.add(g.controlId);
+    return valid;
+  });
 
   const dropped = analysis.mappings.length - mappings.length + (analysis.gaps.length - gaps.length);
   return { mappings, gaps, dropped };

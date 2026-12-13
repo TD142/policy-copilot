@@ -61,6 +61,36 @@ describe("ground", () => {
     expect(result.dropped).toBe(4);
   });
 
+  it("keeps the first mapping of a control and drops repeats", () => {
+    const first = mapping("A.5.15", ["b-002"]);
+    const result = ground({ mappings: [first, mapping("A.5.15", ["b-003"])], gaps: [] }, blocks);
+    expect(result).toEqual({ mappings: [first], gaps: [], dropped: 1 });
+  });
+
+  it("drops a gap for a control that is already mapped, and repeated gaps", () => {
+    const mapped = mapping("A.5.15", ["b-002"]);
+    const result = ground(
+      { mappings: [mapped], gaps: [gap("A.5.15"), gap("A.8.24"), gap("A.8.24")] },
+      blocks,
+    );
+    expect(result).toEqual({ mappings: [mapped], gaps: [gap("A.8.24")], dropped: 2 });
+  });
+
+  it("merges repeated citations without counting a drop", () => {
+    const result = ground(
+      { mappings: [mapping("A.5.15", ["b-002", "b-003", "b-002"])], gaps: [] },
+      blocks,
+    );
+    expect(result.mappings[0]?.citations).toEqual(["b-002", "b-003"]);
+    expect(result.dropped).toBe(0);
+  });
+
+  it("does not let an invalid mapping block a later valid one for the same control", () => {
+    const valid = mapping("A.5.15", ["b-002"]);
+    const result = ground({ mappings: [mapping("A.5.15", ["b-009"]), valid], gaps: [] }, blocks);
+    expect(result).toEqual({ mappings: [valid], gaps: [], dropped: 1 });
+  });
+
   it("does not trust ids by case or whitespace", () => {
     const result = ground({ mappings: [mapping("a.5.15", ["b-002 "])], gaps: [] }, blocks);
     expect(result.dropped).toBe(1);
