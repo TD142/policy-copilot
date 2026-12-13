@@ -22,8 +22,11 @@ an MCP server.
 - **Suggests wording** to close a gap or strengthen a partial mapping: a new paragraph or a
   rewrite of an existing one, in the policy's own voice and roles. Suggestions appear in the
   document like tracked changes, with Accept and Reject; nothing changes until you accept.
-- **Exposes it over MCP**: six tools for listing, outlining and searching policies, listing
-  controls, running the mapping and drafting suggestions.
+- **Shows coverage across all policies**: every Annex A control with its best status over all
+  your policies (covered, partial, gap, not addressed), filterable, with links to the policies
+  behind each, built from stored analyses without another model call.
+- **Exposes it over MCP**: seven tools for listing, outlining and searching policies, listing
+  controls, running the mapping, drafting suggestions and reading coverage.
 
 ## Architecture
 
@@ -175,6 +178,7 @@ the EU Sonnet inference profile). Everything else runs without them.
 | `policy_sections` | `documentId` | Headings with block ids and how many blocks sit under each |
 | `policy_search` | `documentId`, `query` | Blocks containing the text (case-insensitive) |
 | `controls_list` | `theme?` | Annex A controls (id, theme, title) |
+| `policy_coverage` | — | Every Annex A control's best status across all policies, from stored analyses |
 | `controls_map` | `documentId` | The grounded analysis: mappings with citations, gaps, drop count (calls the model) |
 | `policy_suggest` | `documentId`, `controlId` | Proposed wording for that control, anchored to a block (calls the model) |
 

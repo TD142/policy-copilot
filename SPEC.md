@@ -156,13 +156,18 @@ Tools (underscores, not dots: Claude's API rejects dots in tool names):
 - `controls_map` — `{ documentId }` → runs the grounded analysis, returns `Analysis`.
 - `policy_suggest` — `{ documentId, controlId }` → proposed wording (insert or replace, anchored
   to a block id), checked against the document.
-The four lookups are read-only; the two that call the model are annotated as not read-only.
+- `policy_coverage` — Annex A coverage across all policies, from stored analyses (as `GET /coverage`).
+The five lookups are read-only; the two that call the model are annotated as not read-only.
 Each tool has a precise description; inputs validated with Zod; structured output schemas.
 README section: how to add it to Claude Desktop config, with a screenshot.
 
 ## 10. Web (`apps/web`)
 
-- Pages: document list + upload; document view (editor left, panel right).
+- Pages: document list + upload; document view (editor left, panel right); coverage.
+- Coverage (`GET /coverage`): every Annex A control with its best status across all policies'
+  latest stored analyses (covered > partial > gap > not addressed), grouped by theme, filterable
+  by status, with links to the policies behind each. Policies never analysed or changed since
+  are listed with an Analyse button. No model call to build it.
 - Editor: TipTap StarterKit + Table + `BlockId` extension; save on button (no autosave in v1).
 - Panel: "Analyse" button → mappings grouped by theme, each with coverage badge, rationale,
   citation chips; gaps list; "n suggestions dropped by validation" note.

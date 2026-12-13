@@ -1,4 +1,9 @@
-import { Link, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
+
+const NAV = [
+  { to: "/", label: "Policies" },
+  { to: "/coverage", label: "Coverage" },
+];
 
 export const Layout = () => (
   <div className="min-h-screen">
@@ -11,6 +16,20 @@ export const Layout = () => (
           />
           Policy Copilot
         </Link>
+        <nav className="ml-8 flex gap-5 text-sm">
+          {NAV.map(({ to, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end
+              className={({ isActive }) =>
+                isActive ? "font-medium text-ink" : "text-muted hover:text-ink"
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
       </div>
     </header>
     <Outlet />

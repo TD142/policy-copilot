@@ -2,6 +2,7 @@ import {
   AnalysisSchema,
   ApiErrorSchema,
   ControlSchema,
+  CoverageSchema,
   LatestAnalysisSchema,
   SuggestionSchema,
   DocumentSummarySchema,
@@ -51,6 +52,8 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content, baseUpdatedAt }),
     }),
+
+  getCoverage: () => request("/coverage", CoverageSchema),
 
   getFramework: () => request("/framework", z.array(ControlSchema)),
 

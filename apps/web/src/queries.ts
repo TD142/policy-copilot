@@ -7,6 +7,7 @@ const keys = {
   document: (id: string) => ["documents", id] as const,
   analysis: (id: string) => ["documents", id, "analysis"] as const,
   framework: ["framework"] as const,
+  coverage: ["coverage"] as const,
 };
 
 export const useDocuments = () =>
@@ -50,6 +51,9 @@ export const useSaveDocument = (id: string) => {
 export const useFramework = () =>
   useQuery({ queryKey: keys.framework, queryFn: api.getFramework, staleTime: Infinity });
 
+/** Refetched whenever the page opens, so it reflects analyses run since. */
+export const useCoverage = () => useQuery({ queryKey: keys.coverage, queryFn: api.getCoverage });
+
 export const useLatestAnalysis = (id: string) =>
   useQuery({ queryKey: keys.analysis(id), queryFn: () => api.getLatestAnalysis(id) });
 
@@ -63,6 +67,7 @@ export const useAnalyseDocument = (id: string) => {
     mutationFn: () => api.analyseDocument(id),
     onSuccess: (analysis: Analysis) => {
       queryClient.setQueryData<LatestAnalysis>(keys.analysis(id), { analysis, current: true });
+      void queryClient.invalidateQueries({ queryKey: keys.coverage });
     },
   });
 };

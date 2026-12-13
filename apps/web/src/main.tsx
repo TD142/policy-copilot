@@ -5,6 +5,7 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { Layout } from "./components/Layout.tsx";
 import "./index.css";
+import { CoveragePage } from "./pages/CoveragePage.tsx";
 import { DocumentPage } from "./pages/DocumentPage.tsx";
 import { DocumentsPage } from "./pages/DocumentsPage.tsx";
 
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <DocumentsPage /> },
       { path: "documents/:id", element: <DocumentPage /> },
+      { path: "coverage", element: <CoveragePage /> },
     ],
   },
 ]);
