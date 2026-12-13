@@ -87,11 +87,8 @@ export const documentRoutes =
     app.get(
       "/documents/:id/export.docx",
       {
-        schema: {
-          summary: "Download the saved policy as a Word document",
-          params: DocumentParams,
-          response: { 404: ApiErrorSchema },
-        },
+        // No response schemas: the body is binary, and errors go through the shared handler.
+        schema: { summary: "Download the saved policy as a Word document", params: DocumentParams },
       },
       async (request, reply) => {
         const { filename, bytes } = await documents.exportDocx(request.params.id);

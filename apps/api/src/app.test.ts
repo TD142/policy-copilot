@@ -281,7 +281,7 @@ describe("PUT /documents/:id", () => {
 });
 
 describe("PATCH /documents/:id", () => {
-  const rename = (id: string, payload: unknown) =>
+  const rename = (id: string, payload: { title: string }) =>
     app.inject({ method: "PATCH", url: `/documents/${id}`, payload });
 
   it("renames, trimming the title and leaving the content and version alone", async () => {
