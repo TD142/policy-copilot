@@ -1,4 +1,4 @@
-import { BLOCK_ID_PATTERN, type Block, type TipTapNode } from "./schemas.ts";
+import { BLOCK_ID_PATTERN, type Block, type ModelSuggestion, type TipTapNode } from "./schemas.ts";
 
 const textOf = (node: TipTapNode): string =>
   node.type === "hardBreak" ? "\n" : (node.text ?? "") + (node.content ?? []).map(textOf).join("");
@@ -53,4 +53,36 @@ export const findBlockIdProblems = (doc: TipTapNode): string[] => {
 
   walk(doc);
   return problems;
+};
+
+/**
+ * What the blocks look like once a suggestion is accepted, matching the editor's Accept: a
+ * rewrite keeps the block's id and type, an addition is a new paragraph after the anchor with
+ * the next id above any in the list. Expects a suggestion that passed `checkSuggestion`. Returns the id of the
+ * block that now holds the suggested text.
+ */
+export const applySuggestionToBlocks = (
+  blocks: readonly Block[],
+  suggestion: ModelSuggestion,
+): { blocks: Block[]; changedBlockId: string } => {
+  const index = blocks.findIndex((b) => b.id === suggestion.anchorBlockId);
+  if (index === -1) throw new Error(`No block ${suggestion.anchorBlockId} to apply to.`);
+  if (suggestion.kind === "replace") {
+    return {
+      blocks: blocks.map((b, i) => (i === index ? { ...b, text: suggestion.text } : b)),
+      changedBlockId: suggestion.anchorBlockId,
+    };
+  }
+  const highest = Math.max(0, ...blocks.map((b) => Number(b.id.slice(2))));
+  const added: Block = {
+    id: `b-${String(highest + 1).padStart(3, "0")}`,
+    // The editor inserts the paragraph right after the anchor, so after a list item's paragraph
+    // it lands inside that list item.
+    type: blocks[index]?.type === "listItem" ? "listItem" : "paragraph",
+    text: suggestion.text,
+  };
+  return {
+    blocks: [...blocks.slice(0, index + 1), added, ...blocks.slice(index + 1)],
+    changedBlockId: added.id,
+  };
 };
