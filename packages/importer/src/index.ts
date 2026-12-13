@@ -19,6 +19,7 @@ export class ImportError extends Error {
   override name = "ImportError";
 }
 
+/** Numbers paragraphs and headings in order, and records the highest id on the doc node. */
 const assignBlockIds = (doc: TipTapNode): void => {
   let next = 0;
   const walk = (node: TipTapNode) => {
@@ -28,7 +29,33 @@ const assignBlockIds = (doc: TipTapNode): void => {
     node.content?.forEach(walk);
   };
   walk(doc);
+  doc.attrs = { ...doc.attrs, highestBlockId: next };
 };
+
+/** Far beyond any real policy; a small zip can expand to gigabytes. */
+export const MAX_PART_BYTES = 20 * 1024 * 1024;
+
+/** Decompresses one part as text, stopping as soon as it passes MAX_PART_BYTES. */
+const inflate = (file: JSZip.JSZipObject) =>
+  new Promise<string>((resolve, reject) => {
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    const stream = file.nodeStream("nodebuffer");
+    stream.on("data", (chunk: Uint8Array) => {
+      size += chunk.length;
+      if (size > MAX_PART_BYTES) {
+        stream.pause();
+        stream.removeAllListeners();
+        reject(
+          new ImportError(`This .docx is too large: ${file.name} expands to more than 20 MB.`),
+        );
+        return;
+      }
+      chunks.push(chunk);
+    });
+    stream.on("error", reject);
+    stream.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+  });
 
 export const importDocx = async (data: Uint8Array | ArrayBuffer): Promise<ImportResult> => {
   let zip: JSZip;
@@ -40,7 +67,13 @@ export const importDocx = async (data: Uint8Array | ArrayBuffer): Promise<Import
 
   const read = async (path: string) => {
     const file = zip.file(path);
-    return file ? parseXml(await file.async("string")) : null;
+    if (!file) return null;
+    const xml = await inflate(file);
+    try {
+      return parseXml(xml);
+    } catch {
+      throw new ImportError(`This .docx is damaged: ${path} could not be read.`);
+    }
   };
 
   const document = await read("word/document.xml");

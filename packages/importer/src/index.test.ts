@@ -1,7 +1,7 @@
 import type { TipTapNode } from "@policy-copilot/core";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
-import { ImportError, importDocx, WARNINGS } from "./index.ts";
+import { ImportError, importDocx, MAX_PART_BYTES, WARNINGS } from "./index.ts";
 import { makeDocx, numPr, p, style } from "./test-docx.ts";
 
 const importParts = async (parts: Parameters<typeof makeDocx>[0]) =>
@@ -418,6 +418,23 @@ describe("importDocx", () => {
   describe("invalid files", () => {
     it("rejects a file that is not a zip", async () => {
       await expect(importDocx(new TextEncoder().encode("hello"))).rejects.toThrow(ImportError);
+    });
+
+    it("rejects a part that expands past the size limit without inflating all of it", async () => {
+      const zip = new JSZip();
+      // About 30 MB of text that compresses to a few tens of kilobytes.
+      zip.file("word/document.xml", "<w:document>" + "a".repeat(MAX_PART_BYTES + 10_000_000));
+      const bomb = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+      expect(bomb.length).toBeLessThan(200_000);
+      await expect(importDocx(bomb)).rejects.toThrow(/too large/);
+    });
+
+    it("rejects a damaged part as an import error, not a crash", async () => {
+      const zip = new JSZip();
+      zip.file("word/document.xml", "");
+      await expect(importDocx(await zip.generateAsync({ type: "uint8array" }))).rejects.toThrow(
+        /damaged/,
+      );
     });
 
     it("rejects a zip without a Word document", async () => {
