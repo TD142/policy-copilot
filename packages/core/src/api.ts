@@ -4,6 +4,7 @@ import {
   CONTROL_ID_PATTERN,
   PolicyDocumentSchema,
   TipTapNodeSchema,
+  type TipTapNode,
 } from "./schemas.ts";
 
 export const DocumentSummarySchema = PolicyDocumentSchema.pick({
@@ -37,6 +38,39 @@ const depthOf = (value: unknown): number => {
   return deepest;
 };
 
+/** What the editor and the importer produce; anything else is refused on save. */
+const NODE_TYPES = new Set([
+  "doc",
+  "paragraph",
+  "heading",
+  "text",
+  "hardBreak",
+  "pageBreak",
+  "bulletList",
+  "orderedList",
+  "listItem",
+  "table",
+  "tableRow",
+  "tableCell",
+  "tableHeader",
+  "blockquote",
+  "codeBlock",
+  "horizontalRule",
+]);
+const MARK_TYPES = new Set(["bold", "italic", "underline", "strike", "code", "link"]);
+
+/** The first node or mark type the app doesn't support, or null if there is none. */
+const unsupportedType = (node: TipTapNode): string | null => {
+  if (!NODE_TYPES.has(node.type)) return node.type;
+  const mark = node.marks?.find((m) => !MARK_TYPES.has(m.type));
+  if (mark) return mark.type;
+  for (const child of node.content ?? []) {
+    const found = unsupportedType(child);
+    if (found) return found;
+  }
+  return null;
+};
+
 export const SaveDocumentSchema = z.object({
   content: z
     .unknown()
@@ -44,7 +78,11 @@ export const SaveDocumentSchema = z.object({
       message: `The document is nested more than ${MAX_DOCUMENT_DEPTH} levels deep.`,
     })
     .pipe(TipTapNodeSchema)
-    .refine((node) => node.type === "doc", { message: "The content must be a doc node." }),
+    .refine((node) => node.type === "doc", { message: "The content must be a doc node." })
+    .superRefine((node, ctx) => {
+      const type = unsupportedType(node);
+      if (type) ctx.addIssue({ code: "custom", message: `Unsupported content type "${type}".` });
+    }),
   /** The `updatedAt` the client last loaded; the save is refused if the document has changed since. */
   baseUpdatedAt: z.iso.datetime(),
 });

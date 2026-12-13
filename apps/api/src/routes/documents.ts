@@ -22,6 +22,7 @@ const contentDisposition = (filename: string) => {
   );
   return `attachment; filename="${ascii}"; filename*=UTF-8''${utf8}`;
 };
+const MAX_SAVE_BYTES = 10 * 1024 * 1024;
 const errorResponses = { 400: ApiErrorSchema, 404: ApiErrorSchema };
 
 /** HTTP in and out only: parse the request, call the service, pick the status code. */
@@ -70,6 +71,8 @@ export const documentRoutes =
     app.put(
       "/documents/:id",
       {
+        // A long policy's JSON can pass Fastify's 1 MiB default; match the upload limit.
+        bodyLimit: MAX_SAVE_BYTES,
         schema: {
           summary: "Save a document's content; its block index is rebuilt",
           params: DocumentParams,

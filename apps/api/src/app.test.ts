@@ -212,6 +212,45 @@ describe("PUT /documents/:id", () => {
     expect(stored.json()).toEqual(first.json());
   });
 
+  it("accepts a document larger than Fastify's default 1 MiB body limit", async () => {
+    const doc = await uploadSample();
+    const paragraphs = Array.from({ length: 3000 }, (_, i) => ({
+      type: "paragraph",
+      attrs: { blockId: `b-${String(i + 1).padStart(4, "0")}` },
+      content: [
+        { type: "text", text: "Access is reviewed every quarter by the owner. ".repeat(8) },
+      ],
+    }));
+    const response = await app.inject({
+      method: "PUT",
+      url: `/documents/${doc.id}`,
+      payload: { content: { type: "doc", content: paragraphs }, baseUpdatedAt: doc.updatedAt },
+    });
+    expect(response.statusCode).toBe(200);
+  });
+
+  it("rejects node and mark types the app does not support", async () => {
+    const doc = await uploadSample();
+    const put = (content: unknown) =>
+      app.inject({
+        method: "PUT",
+        url: `/documents/${doc.id}`,
+        payload: { content, baseUpdatedAt: doc.updatedAt },
+      });
+    const paragraph = (text: TipTapNode) => ({
+      type: "doc",
+      content: [{ type: "paragraph", attrs: { blockId: "b-001" }, content: [text] }],
+    });
+
+    const iframe = await put({ type: "doc", content: [{ type: "iframe" }] });
+    const mark = await put(paragraph({ type: "text", text: "x", marks: [{ type: "script" }] }));
+
+    expect(iframe.statusCode).toBe(400);
+    expect(iframe.json().error.message).toContain('"iframe"');
+    expect(mark.statusCode).toBe(400);
+    expect(mark.json().error.message).toContain('"script"');
+  });
+
   it("rejects content nested too deeply, or not rooted in a doc node", async () => {
     const doc = await uploadSample();
     let deep: TipTapNode = { type: "paragraph" };
