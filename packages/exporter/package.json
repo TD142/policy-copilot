@@ -1,0 +1,19 @@
+{
+  "name": "@policy-copilot/exporter",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@policy-copilot/core": "workspace:*",
+    "jszip": "^3.10.2"
+  },
+  "devDependencies": {
+    "@policy-copilot/importer": "workspace:*"
+  }
+}
