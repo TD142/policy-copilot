@@ -3,6 +3,7 @@ import { DotsHorizontalIcon, MagnifyingGlassIcon, UploadIcon } from "@radix-ui/r
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { countsByPolicy, type PolicyCounts } from "../analysis.ts";
+import { ActivityCard } from "../components/ActivityCard.tsx";
 import { CoverageBar } from "../components/CoverageBar.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
 import { PolicyInsights } from "../components/PolicyInsights.tsx";
@@ -178,10 +179,13 @@ const PolicyRow = ({
   doc,
   status,
   counts,
+  widest,
 }: {
   doc: DocumentSummary;
   status: PolicyStatus | undefined;
   counts: PolicyCounts | undefined;
+  /** Controls the busiest policy touches, so bar lengths compare across rows. */
+  widest: number;
 }) => {
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
   const analysed = !!status?.analysedAt;
@@ -198,14 +202,20 @@ const PolicyRow = ({
       </Table.RowHeaderCell>
       <Table.Cell>
         {analysed && counts && (
-          <CoverageBar
-            totals={{
-              covered: counts.covered,
-              partial: counts.partial,
-              gap: counts.gaps,
-              unaddressed: 0,
+          <div
+            style={{
+              width: `${((counts.covered + counts.partial + counts.gaps) / widest) * 100}%`,
             }}
-          />
+          >
+            <CoverageBar
+              totals={{
+                covered: counts.covered,
+                partial: counts.partial,
+                gap: counts.gaps,
+                unaddressed: 0,
+              }}
+            />
+          </div>
         )}
       </Table.Cell>
       <Count value={analysed ? (counts?.covered ?? 0) : undefined} />
@@ -264,6 +274,7 @@ export const DocumentsPage = () => {
     return true;
   };
   const shown = documents.data?.filter(matches) ?? [];
+  const widest = Math.max(1, ...[...counts.values()].map((c) => c.covered + c.partial + c.gaps));
 
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
@@ -384,6 +395,7 @@ export const DocumentsPage = () => {
                     doc={doc}
                     status={statuses.get(doc.id)}
                     counts={counts.get(doc.id)}
+                    widest={widest}
                   />
                 ))}
                 {shown.length === 0 && (
@@ -399,6 +411,7 @@ export const DocumentsPage = () => {
           {coverage.data && framework.data && (
             <PolicyInsights coverage={coverage.data} controls={framework.data} />
           )}
+          <ActivityCard />
         </div>
         {coverage.data && framework.data && (
           <PolicyRail coverage={coverage.data} controls={framework.data} />

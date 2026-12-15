@@ -1,7 +1,6 @@
 import { CoverageStatusSchema, type Coverage, type Control } from "@policy-copilot/core";
 import { Link } from "react-router";
 import { useAnalyseDocument } from "../queries.ts";
-import { ActivityCard } from "./ActivityCard.tsx";
 import { CoverageBar, STATUS } from "./CoverageBar.tsx";
 import { ErrorNotice } from "./ErrorNotice.tsx";
 import { Badge, Button, Card, Flex, Heading, Text } from "./ui/index.ts";
@@ -145,7 +144,6 @@ export const PolicyRail = ({
           </Flex>
         </Card>
       )}
-      <ActivityCard />
     </aside>
   );
 };

@@ -105,7 +105,8 @@ const PolicyThemeGrid = ({
                 <tr key={policy.id}>
                   <th scope="row" className="truncate pr-2 text-left font-normal">
                     <Link to={`/documents/${policy.id}`} className="hover:underline">
-                      {policy.title}
+                      {/* Every row is a policy, so the word adds nothing here. */}
+                      {policy.title.replace(/\s+policy$/i, "")}
                     </Link>
                   </th>
                   {ThemeSchema.options.map((theme) => {
