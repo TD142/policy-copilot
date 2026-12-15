@@ -29,6 +29,7 @@
   /* Charts draw in once when they first appear; off when the system asks for reduced motion. */
   --animate-bar-reveal: bar-reveal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-cell-in: cell-in 0.45s ease-out both;
+  --animate-rise-in: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
   @keyframes bar-reveal {
     from {
@@ -36,6 +37,16 @@
     }
     to {
       clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
   @keyframes cell-in {
@@ -58,7 +69,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-bar-reveal,
-  .animate-cell-in {
+  .animate-cell-in,
+  .animate-rise-in {
     animation: none;
   }
 }

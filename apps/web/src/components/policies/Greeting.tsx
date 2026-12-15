@@ -30,10 +30,11 @@ export const statusLine = (coverage: Coverage) => {
 
 export const Greeting = ({ coverage, now = new Date() }: { coverage: Coverage; now?: Date }) => (
   <div>
-    <Heading size="6" as="h1">
+    <Heading size="6" as="h1" className="animate-rise-in">
       {greeting(now.getHours())}
     </Heading>
-    <Text as="p" size="3" color="gray" mt="1">
+    {/* Follows the greeting a beat later. */}
+    <Text as="p" size="3" color="gray" mt="1" className="animate-rise-in [animation-delay:150ms]">
       {statusLine(coverage)}
     </Text>
   </div>
