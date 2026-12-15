@@ -1,8 +1,10 @@
 import {
+  buildActivity,
   buildCoverage,
   checkSuggestion,
   controls,
   ground,
+  type ActivityItem,
   type Coverage,
   type LatestAnalysis,
   type ModelAnalysis,
@@ -54,6 +56,15 @@ export const createAnalysisService = (deps: {
       return deps.analyses.save({ documentId: doc.id, cacheKey, model, ...grounded });
     },
 
+    /** Imports, edits and analyses across all policies, newest first. */
+    activity: async (limit: number): Promise<ActivityItem[]> => {
+      const [docs, recent] = await Promise.all([
+        deps.documents.list(),
+        deps.analyses.recent(limit),
+      ]);
+      return buildActivity(docs, recent, limit);
+    },
+
     /**
      * Annex A coverage across every policy's latest analysis. No model call: a policy that was
      * never analysed counts as saying nothing, and a stale analysis is used but flagged.
@@ -75,6 +86,7 @@ export const createAnalysisService = (deps: {
                   mappings: analysis.mappings,
                   gaps: analysis.gaps,
                   current: analysis.cacheKey === cacheKeyOf(doc),
+                  createdAt: analysis.createdAt,
                 }
               : null,
           };

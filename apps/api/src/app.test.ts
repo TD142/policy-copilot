@@ -1,4 +1,5 @@
 import {
+  ActivitySchema,
   type Coverage,
   CoverageSchema,
   PolicyDocumentSchema,
@@ -510,6 +511,38 @@ describe("POST /documents/:id/suggestions", () => {
   });
 });
 
+describe("GET /activity", () => {
+  it("lists analyses and imports across policies, newest first", async () => {
+    const first = await uploadSample();
+    const second = await uploadSample();
+    analyse.mockResolvedValueOnce({
+      analysis: {
+        mappings: [
+          { controlId: "A.5.15", coverage: "covered", rationale: "Stated.", citations: ["b-002"] },
+        ],
+        gaps: [{ controlId: "A.5.18", reason: "Not covered." }],
+      },
+      model: "fake-model",
+    });
+    await app.inject({ method: "POST", url: `/documents/${first.id}/analyse` });
+
+    const response = await app.inject({ method: "GET", url: "/activity?limit=5" });
+    expect(response.statusCode).toBe(200);
+    const items = ActivitySchema.parse(response.json());
+    expect(items.map((i) => [i.kind, i.documentId])).toEqual([
+      ["analysed", first.id],
+      ["imported", second.id],
+      ["imported", first.id],
+    ]);
+    expect(items[0]).toMatchObject({ covered: 1, partial: 0, gaps: 1 });
+  });
+
+  it("rejects a limit outside 1 to 50", async () => {
+    const response = await app.inject({ method: "GET", url: "/activity?limit=500" });
+    expect(response.statusCode).toBe(400);
+  });
+});
+
 describe("GET /coverage", () => {
   const coverage = async () => {
     const response = await app.inject({ method: "GET", url: "/coverage" });
@@ -571,8 +604,13 @@ describe("GET /coverage", () => {
     expect(row(result, "A.8.24")?.status).toBe("gap");
     expect(result.policies).toEqual(
       expect.arrayContaining([
-        { id: analysed.id, title: analysed.title, analysis: "current" },
-        { id: unanalysed.id, title: unanalysed.title, analysis: "none" },
+        {
+          id: analysed.id,
+          title: analysed.title,
+          analysis: "current",
+          analysedAt: expect.any(String),
+        },
+        { id: unanalysed.id, title: unanalysed.title, analysis: "none", analysedAt: null },
       ]),
     );
     expect(analyse).not.toHaveBeenCalled();
@@ -585,7 +623,7 @@ describe("GET /coverage", () => {
     await addParagraph(doc);
 
     expect((await coverage()).policies).toEqual([
-      { id: doc.id, title: doc.title, analysis: "stale" },
+      { id: doc.id, title: doc.title, analysis: "stale", analysedAt: expect.any(String) },
     ]);
   });
 });
@@ -617,6 +655,7 @@ describe("unknown routes and docs", () => {
         "/documents",
         "/documents/{id}",
         "/documents/{id}/analyse",
+        "/activity",
         "/framework",
       ]),
     );

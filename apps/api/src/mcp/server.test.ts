@@ -139,7 +139,12 @@ describe("MCP server", () => {
     const result = await call("policy_coverage");
     const coverage = result.structuredContent as Coverage;
     expect(coverage.policies).toEqual([
-      { id: documentId, title: "Access Control Policy", analysis: "current" },
+      {
+        id: documentId,
+        title: "Access Control Policy",
+        analysis: "current",
+        analysedAt: expect.any(String),
+      },
     ]);
     expect(coverage.controls.find((c) => c.controlId === "A.5.15")?.status).toBe("covered");
     expect(coverage.totals.covered).toBe(1);

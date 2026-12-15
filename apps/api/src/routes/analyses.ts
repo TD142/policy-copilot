@@ -1,4 +1,5 @@
 import {
+  ActivitySchema,
   AnalysisSchema,
   ApiErrorSchema,
   CoverageSchema,
@@ -48,6 +49,18 @@ export const analysisRoutes =
         },
       },
       () => analyses.coverage(),
+    );
+
+    app.get(
+      "/activity",
+      {
+        schema: {
+          summary: "Recent imports, edits and analyses across all policies, newest first",
+          querystring: z.object({ limit: z.coerce.number().int().min(1).max(50).default(10) }),
+          response: { 200: ActivitySchema },
+        },
+      },
+      (request) => analyses.activity(request.query.limit),
     );
 
     app.post(

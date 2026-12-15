@@ -55,6 +55,16 @@ export const createAnalysisRepository = (db: Database) => ({
     return rows.map(withIsoDate);
   },
 
+  /** The most recent analyses across all documents, newest first. */
+  recent: async (limit: number) => {
+    const rows = await db
+      .select(analysisColumns)
+      .from(analyses)
+      .orderBy(desc(analyses.createdAt))
+      .limit(limit);
+    return rows.map(withIsoDate);
+  },
+
   /** Two concurrent requests for the same analysis both store it; the second one wins. */
   save: async (analysis: NewAnalysis): Promise<Analysis> => {
     const [row] = await db

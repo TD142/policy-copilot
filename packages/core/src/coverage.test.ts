@@ -18,6 +18,7 @@ const access: PolicyAnalysis = {
     mappings: [mapping("A.5.15", "covered"), mapping("A.5.18", "partial")],
     gaps: [gap("A.8.5")],
     current: true,
+    createdAt: "2026-12-10T09:00:00.000Z",
   },
 };
 const suppliers: PolicyAnalysis = {
@@ -27,6 +28,7 @@ const suppliers: PolicyAnalysis = {
     mappings: [mapping("A.5.18", "covered"), mapping("A.5.19", "partial")],
     gaps: [gap("A.8.5"), gap("A.5.15")],
     current: false,
+    createdAt: "2026-12-08T09:00:00.000Z",
   },
 };
 const draft: PolicyAnalysis = { id: "p3", title: "Draft", analysis: null };
@@ -71,5 +73,10 @@ describe("buildCoverage", () => {
       unaddressed: controls.length - 4,
     });
     expect(coverage.policies.map((p) => p.analysis)).toEqual(["current", "stale", "none"]);
+    expect(coverage.policies.map((p) => p.analysedAt)).toEqual([
+      "2026-12-10T09:00:00.000Z",
+      "2026-12-08T09:00:00.000Z",
+      null,
+    ]);
   });
 });

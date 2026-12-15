@@ -5,3 +5,4 @@ export * from "./grounding.ts";
 export * from "./outline.ts";
 export * from "./api.ts";
 export * from "./coverage.ts";
+export * from "./activity.ts";

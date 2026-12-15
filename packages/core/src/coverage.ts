@@ -12,6 +12,8 @@ export const CoverageSchema = z.object({
       title: z.string(),
       /** "none": never analysed. "stale": analysed, but the text has changed since. */
       analysis: z.enum(["current", "stale", "none"]),
+      /** When the latest analysis ran; null if never. */
+      analysedAt: z.iso.datetime().nullable(),
     }),
   ),
   controls: z.array(
@@ -32,7 +34,12 @@ export type Coverage = z.infer<typeof CoverageSchema>;
 export type PolicyAnalysis = {
   id: string;
   title: string;
-  analysis: { mappings: readonly Mapping[]; gaps: readonly Gap[]; current: boolean } | null;
+  analysis: {
+    mappings: readonly Mapping[];
+    gaps: readonly Gap[];
+    current: boolean;
+    createdAt: string;
+  } | null;
 };
 
 /**
@@ -67,6 +74,7 @@ export const buildCoverage = (policies: readonly PolicyAnalysis[]): Coverage => 
       id: p.id,
       title: p.title,
       analysis: !p.analysis ? "none" : p.analysis.current ? "current" : "stale",
+      analysedAt: p.analysis?.createdAt ?? null,
     })),
     controls: rows,
     totals,
