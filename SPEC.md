@@ -264,7 +264,7 @@ Goal: what the editor shows is what Word shows, and what is exported is what the
 Auth, multi-user, PDF import, payments, streaming,
 fine-tuning, vector DB/RAG (documents are small enough to send whole by section).
 
-## 14. Interview talking points this should produce
+## 14. Design points this should demonstrate
 
 - Why grounding by id + server-side validation beats "please don't hallucinate" prompts.
 - Structured output via tool use; how drops are measured.

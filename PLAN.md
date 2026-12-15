@@ -6,11 +6,11 @@ cited to a real paragraph and checked by evals.
 
 Built from scratch with public data only. No code, data, prompts or designs from any employer.
 
-## Why it exists (the interview story)
-- **Node/TypeScript backend** — fills the "Node" gap.
+## Why it exists
+- **Node/TypeScript backend** — a typed API end to end.
 - **An MCP server built end to end** — not just tools on someone else's server.
 - **Evals in CI** — "how do you know the AI is right?" has a real answer.
-- **Document import + TipTap** — shows the editor expertise in a fresh codebase.
+- **Document import + TipTap** — Word in and out, written from scratch.
 
 ## Stack
 - pnpm workspace, TypeScript everywhere.
@@ -33,7 +33,7 @@ Built from scratch with public data only. No code, data, prompts or designs from
    - `controls.list` — framework controls.
    - `controls.map` — suggest which controls a section covers, each with cited block ids.
 5. **Grounding:** the model only returns block ids and control ids; the server drops any id
-   that isn't in the document or the framework (same idea as "no invented links").
+   that isn't in the document or the framework.
 6. **UI:** a side panel listing suggested control mappings; clicking one scrolls to and
    highlights the cited paragraph.
 7. **Evals:** 20-30 cases from 3-4 sample policies I write myself:

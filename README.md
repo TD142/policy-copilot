@@ -6,6 +6,8 @@ against the document and the framework before anyone sees it, and an eval suite 
 good the suggestions are. The same tools are available to Claude, or any MCP client, through
 an MCP server.
 
+Built independently from public information; no employer code, data or materials.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.jpg" />
   <img alt="The Policies dashboard: each policy's Annex A coverage, coverage by theme, what needs attention and recent activity" src="docs/dashboard-light.jpg" />
