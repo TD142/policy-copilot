@@ -129,7 +129,7 @@
 
 /* Jumping to a heading from the outline leaves it below the top bar and toolbar. */
 .doc-page [data-block-id] {
-  scroll-margin-top: 8rem;
+  scroll-margin-top: 7.5rem;
 }
 
 .doc-page .ProseMirror {

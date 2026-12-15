@@ -44,10 +44,10 @@ const NAV = [
 
 /** A "P" built from a bar and a bowl, with a green seal: Policy, approved. */
 const Logo = () => (
-  <svg aria-hidden viewBox="0 0 24 24" className="size-8 shrink-0">
-    <rect x="3" y="2.5" width="5" height="19" rx="1" className="fill-ink" />
-    <path d="M8 2.5h4a6.5 6.5 0 0 1 0 13H8z" className="fill-ink" />
-    <circle cx="17.5" cy="18" r="3.5" className="fill-accent" />
+  <svg aria-hidden viewBox="0 0 24 24" className="size-7 shrink-0">
+    <rect x="3.5" y="2.5" width="4.5" height="19" rx="1" className="fill-ink" />
+    <path d="M8 2.5h3.5a6.25 6.25 0 0 1 0 12.5H8z" className="fill-ink" />
+    <circle cx="17" cy="18.25" r="3.25" className="fill-accent" />
   </svg>
 );
 
@@ -77,7 +77,7 @@ const Breadcrumb = () => {
   const document = useMatch("/documents/:id");
   const coverage = useMatch("/coverage");
   return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2.5 text-base">
+    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2.5 text-[15px]">
       {document?.params.id ? (
         <DocumentCrumb id={document.params.id} />
       ) : (
@@ -116,10 +116,10 @@ export const Layout = () => {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-3.5 border-b border-line bg-panel px-5">
+      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-panel px-5">
         <Link
           to="/"
-          className="flex shrink-0 items-center gap-3 text-lg font-semibold tracking-tight"
+          className="flex shrink-0 items-center gap-2.5 text-base font-semibold tracking-tight"
           aria-label="Policy Copilot"
         >
           <Logo />
@@ -138,7 +138,7 @@ export const Layout = () => {
       <div className="flex">
         <aside
           // Icons only on a policy (the editor needs the width) and on small screens.
-          className={`sticky top-16 h-[calc(100vh-4rem)] shrink-0 border-r border-line bg-panel py-3 ${compact ? "w-14 px-2" : "w-14 px-2 md:w-56 md:px-3"}`}
+          className={`sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 border-r border-line bg-panel py-3 ${compact ? "w-14 px-2" : "w-14 px-2 md:w-56 md:px-3"}`}
         >
           <nav aria-label="Main" className="flex flex-col gap-0.5">
             {NAV.map(({ to, label, icon }) => (
