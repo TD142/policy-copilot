@@ -188,7 +188,9 @@ README section: how to add it to Claude Desktop config, with a screenshot.
 - Components: Radix Themes, re-exported from `components/ui` so pages import from one place;
   `theme.css` replaces the accent scale with the brand green and sets panels, radius and the
   Instrument Sans font. Radix CSS sits in a cascade layer between Tailwind's reset and its
-  utilities, so Tailwind is used for layout around the components.
+  utilities, so Tailwind is used for layout around the components. Tailwind's colour utilities
+  read Radix variables (`@theme inline`), so there is one palette for both, in light and dark.
+- Dark mode follows the system until the top-bar toggle is used; the choice is kept per browser.
 - Original, restrained visual design — not a default template look.
 
 ## 10a. Pagination and export (fidelity)
