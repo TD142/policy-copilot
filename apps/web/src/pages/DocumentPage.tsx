@@ -173,7 +173,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
         <main className="flex min-w-0 flex-1 self-stretch bg-canvas">
           {/* Only where the page, the outline and the analysis panel all fit side by side. */}
           {editor && (
-            <aside className="sticky top-24 hidden h-[calc(100vh-6rem)] w-56 shrink-0 overflow-y-auto py-8 pl-4 min-[1480px]:block">
+            <aside className="sticky top-24 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 self-start overflow-y-auto py-8 pl-4 min-[1480px]:block">
               <Outline editor={editor} />
             </aside>
           )}

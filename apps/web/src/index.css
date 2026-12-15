@@ -108,9 +108,13 @@
   font-size: 11pt;
   line-height: 1.35;
   background: var(--color-panel-solid);
+  /* A defined page edge, like Word's: a hairline plus a soft drop shadow. The line carries it in
+     dark mode, where a shadow barely shows. */
+  border: 1px solid --theme(--color-line);
+  border-radius: 2px;
   box-shadow:
-    0 1px 2px rgb(30 30 28 / 0.08),
-    0 8px 24px rgb(30 30 28 / 0.06);
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 12px 32px -8px rgb(0 0 0 / 0.18);
 }
 
 /* Narrower than a page plus its panel: the text reflows to the screen instead of the reader

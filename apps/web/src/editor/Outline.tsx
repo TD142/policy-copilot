@@ -51,8 +51,13 @@ export const Outline = ({ editor }: { editor: Editor }) => {
 
   if (entries.length === 0) return null;
   return (
-    <nav aria-label="Outline">
-      <p className="mb-2 px-2 text-xs font-medium text-muted">Outline</p>
+    <nav
+      aria-labelledby="outline-heading"
+      className="rounded-(--radius-4) border border-line bg-panel p-3"
+    >
+      <h2 id="outline-heading" className="mb-2 px-2 text-sm font-semibold">
+        Outline
+      </h2>
       <ul className="space-y-0.5">
         {entries.map((entry) => (
           <li key={entry.blockId}>
