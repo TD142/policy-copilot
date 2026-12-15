@@ -1,6 +1,6 @@
 import { ThemeSchema, type Control, type Coverage, type Theme } from "@policy-copilot/core";
 import { Link } from "react-router";
-import { mappedByPolicyAndTheme } from "../../analysis.ts";
+import { mappedByPolicyAndTheme } from "@policy-copilot/core";
 import { Card, Flex, Heading, Text } from "../ui/index.ts";
 
 const SHORT: Record<Theme, string> = {

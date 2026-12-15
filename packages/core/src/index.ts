@@ -6,3 +6,4 @@ export * from "./outline.ts";
 export * from "./api.ts";
 export * from "./coverage.ts";
 export * from "./activity.ts";
+export * from "./stats.ts";

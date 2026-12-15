@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
-import type { PolicyCounts } from "../../analysis.ts";
+import type { PolicyCounts } from "@policy-copilot/core";
 import { Theme } from "../ui/index.ts";
 import { PolicyTable } from "./PolicyTable.tsx";
 

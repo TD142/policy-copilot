@@ -1,10 +1,8 @@
 import {
-  buildActivity,
   buildCoverage,
   checkSuggestion,
   controls,
   ground,
-  type ActivityItem,
   type Coverage,
   type LatestAnalysis,
   type ModelAnalysis,
@@ -54,15 +52,6 @@ export const createAnalysisService = (deps: {
       const { analysis, model } = await deps.analyser.analyse(input);
       const grounded = ground(analysis, doc.blocks);
       return deps.analyses.save({ documentId: doc.id, cacheKey, model, ...grounded });
-    },
-
-    /** Imports, edits and analyses across all policies, newest first. */
-    activity: async (limit: number): Promise<ActivityItem[]> => {
-      const [docs, recent] = await Promise.all([
-        deps.documents.list(),
-        deps.analyses.recent(limit),
-      ]);
-      return buildActivity(docs, recent, limit);
     },
 
     /**

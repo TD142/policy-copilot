@@ -2,7 +2,7 @@ import type { DocumentSummary } from "@policy-copilot/core";
 import { MagnifyingGlassIcon, UploadIcon } from "@radix-ui/react-icons";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { countsByPolicy, type PolicyCounts } from "../analysis.ts";
+import { countsByPolicy, type PolicyCounts } from "@policy-copilot/core";
 import { CoverageSummaryCard } from "../components/overview/CoverageSummaryCard.tsx";
 import { ThemeCoverageCard } from "../components/overview/ThemeCoverageCard.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";

@@ -2,7 +2,7 @@ import type { Coverage, DocumentSummary } from "@policy-copilot/core";
 import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 import { useState, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import type { PolicyCounts } from "../../analysis.ts";
+import type { PolicyCounts } from "@policy-copilot/core";
 import { formatDateTime, formatRelative } from "../../format.ts";
 import { CoverageBar } from "../overview/CoverageBar.tsx";
 import { Badge, DropdownMenu, Flex, IconButton, Table, Text } from "../ui/index.ts";

@@ -33,7 +33,10 @@ const result = <T extends Record<string, unknown>>(structuredContent: T) => ({
  * The same document and analysis services as the HTTP API, exposed as MCP tools. Errors (unknown
  * document, failed analysis) come back to the client as tool errors with the service's message.
  */
-export const createMcpServer = ({ documents, analyses }: Services) => {
+export const createMcpServer = ({
+  documents,
+  analyses,
+}: Pick<Services, "documents" | "analyses">) => {
   const server = new McpServer({ name: "policy-copilot", version: "0.0.0" });
 
   server.registerTool(

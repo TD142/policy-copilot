@@ -12,6 +12,7 @@ import {
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import { ConflictError, InvalidInputError, NotFoundError } from "./errors.ts";
+import { activityRoutes } from "./routes/activity.ts";
 import { analysisRoutes } from "./routes/analyses.ts";
 import { documentRoutes } from "./routes/documents.ts";
 import { frameworkRoutes } from "./routes/framework.ts";
@@ -70,6 +71,7 @@ export const buildApp = async ({
 
   await app.register(documentRoutes(services.documents));
   await app.register(analysisRoutes(services.analyses));
+  await app.register(activityRoutes(services.activity));
   await app.register(frameworkRoutes);
 
   return app;

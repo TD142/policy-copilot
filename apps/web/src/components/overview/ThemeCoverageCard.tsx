@@ -1,5 +1,5 @@
 import type { Control, Coverage } from "@policy-copilot/core";
-import { totalsByTheme } from "../../analysis.ts";
+import { totalsByTheme } from "@policy-copilot/core";
 import { Card, Flex, Heading, Text } from "../ui/index.ts";
 import { CoverageBar } from "./CoverageBar.tsx";
 

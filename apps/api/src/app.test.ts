@@ -17,6 +17,7 @@ import { connectDatabase } from "./db/client.ts";
 import { analyses, documents } from "./db/schema.ts";
 import { createAnalysisRepository } from "./repositories/analyses.ts";
 import { createDocumentRepository } from "./repositories/documents.ts";
+import { createActivityService } from "./services/activity.ts";
 import { createAnalysisService } from "./services/analyses.ts";
 import { createDocumentService } from "./services/documents.ts";
 
@@ -42,6 +43,7 @@ afterAll(() => database.close());
 beforeEach(async () => {
   await database.db.delete(documents);
   const documentRepository = createDocumentRepository(database.db);
+  const analysisRepository = createAnalysisRepository(database.db);
   analyse.mockReset().mockRejectedValue(new Error("No model calls in these tests."));
   suggest.mockReset().mockRejectedValue(new Error("No model calls in these tests."));
   const analyser = { model: "fake-model", analyse, suggest };
@@ -50,8 +52,12 @@ beforeEach(async () => {
       documents: createDocumentService(documentRepository),
       analyses: createAnalysisService({
         documents: documentRepository,
-        analyses: createAnalysisRepository(database.db),
+        analyses: analysisRepository,
         analyser,
+      }),
+      activity: createActivityService({
+        documents: documentRepository,
+        analyses: analysisRepository,
       }),
     },
   });
