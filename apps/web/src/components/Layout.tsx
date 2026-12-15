@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link, NavLink, Outlet, useMatch } from "react-router";
 import { useDocument } from "../queries.ts";
 import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
-import { applyAppearance } from "../appearance.ts";
+import { applyAppearance, saveAppearance } from "../appearance.ts";
 import { Badge, IconButton, useThemeContext } from "./ui/index.ts";
 
 const Icon = ({ children }: { children: ReactNode }) => (
@@ -65,7 +65,9 @@ const DocumentCrumb = ({ id }: { id: string }) => {
         Policies
       </Link>
       <Separator />
-      <span className="truncate font-medium">{document.data?.title ?? "…"}</span>
+      <span className="truncate font-medium">
+        {document.isError ? "Not found" : (document.data?.title ?? "…")}
+      </span>
     </>
   );
 };
@@ -97,6 +99,7 @@ const AppearanceToggle = () => {
       onClick={() => {
         onAppearanceChange(next);
         applyAppearance(next);
+        saveAppearance(next);
       }}
     >
       {appearance === "dark" ? <SunIcon /> : <MoonIcon />}

@@ -1,9 +1,9 @@
 import type { ActivityItem } from "@policy-copilot/core";
 import { Link } from "react-router";
-import { formatDateTime, formatRelative } from "../format.ts";
-import { useActivity } from "../queries.ts";
-import { ErrorNotice } from "./ErrorNotice.tsx";
-import { Card, Flex, Heading, Text } from "./ui/index.ts";
+import { formatDateTime, formatRelative } from "../../format.ts";
+import { useActivity } from "../../queries.ts";
+import { ErrorNotice } from "../ErrorNotice.tsx";
+import { Card, Flex, Heading, Text } from "../ui/index.ts";
 
 const VERB: Record<ActivityItem["kind"], string> = {
   imported: "Imported",

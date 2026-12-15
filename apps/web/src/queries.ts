@@ -78,7 +78,9 @@ export const useDeleteDocument = (id: string) => {
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: keys.document(id) });
       void refreshOverview(queryClient);
-      return queryClient.invalidateQueries({ queryKey: keys.documents, exact: true });
+      // Not awaited, so the caller's onSuccess (closing its dialog) runs before the refetch
+      // removes the deleted row.
+      void queryClient.invalidateQueries({ queryKey: keys.documents, exact: true });
     },
   });
 };
@@ -87,9 +89,10 @@ export const useDeleteDocument = (id: string) => {
 export const useFramework = () =>
   useQuery({ queryKey: keys.framework, queryFn: api.getFramework, staleTime: Infinity });
 
-/** Refetched whenever the page opens, so it reflects analyses run since. */
+/** Recent imports, edits and analyses; refreshed by every mutation that makes one. */
 export const useActivity = () => useQuery({ queryKey: keys.activity, queryFn: api.getActivity });
 
+/** Refetched whenever the page opens, so it reflects analyses run since. */
 export const useCoverage = () => useQuery({ queryKey: keys.coverage, queryFn: api.getCoverage });
 
 export const useLatestAnalysis = (id: string) =>

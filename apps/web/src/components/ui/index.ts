@@ -1,12 +1,12 @@
 /**
- * The app's component kit: Radix Themes, re-exported so pages import from one place and a
- * component can be swapped for our own version here without touching them.
+ * The Radix Themes components this app uses, in one list: pages import from here, so the kit
+ * in use (and anything themed or replaced later) is visible in one file.
  */
 export {
   AlertDialog,
   Badge,
-  Box,
   Button,
+  Callout,
   Card,
   Dialog,
   DropdownMenu,
@@ -14,11 +14,10 @@ export {
   Heading,
   IconButton,
   SegmentedControl,
+  Skeleton,
   Table,
   Text,
   TextField,
-  Skeleton,
-  Callout,
   Theme,
   useThemeContext,
 } from "@radix-ui/themes";

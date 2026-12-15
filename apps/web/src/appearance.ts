@@ -16,6 +16,13 @@ export const initialAppearance = (): Appearance => {
 /** Marks <html> too, so the page behind the app (overscroll, scrollbars) matches. */
 export const applyAppearance = (appearance: Appearance) => {
   document.documentElement.classList.toggle("dark", appearance === "dark");
+};
+
+/**
+ * Remembers a choice the user made with the toggle. Only the toggle calls this, so until then
+ * the app keeps following the system setting.
+ */
+export const saveAppearance = (appearance: Appearance) => {
   try {
     localStorage.setItem(KEY, appearance);
   } catch {

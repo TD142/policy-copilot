@@ -21,7 +21,8 @@
   --jade-11: #2e5a4c;
   --jade-12: #16302a;
 
-  /* Light mode only, so the alpha steps can be the solid ones. */
+  /* The alpha steps point at the solid ones, in both modes: every panel here is opaque, so
+     there is nothing for translucency to show through. */
   --jade-a1: var(--jade-1);
   --jade-a2: var(--jade-2);
   --jade-a3: var(--jade-3);

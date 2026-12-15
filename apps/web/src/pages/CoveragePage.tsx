@@ -3,10 +3,11 @@ import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { coverageByTheme, type CoverageRow } from "../analysis.ts";
-import { STATUS } from "../components/CoverageBar.tsx";
+import { AnalyseRow } from "../components/overview/AnalyseRow.tsx";
+import { STATUS } from "../components/overview/CoverageBar.tsx";
+import { CoverageSummaryCard } from "../components/overview/CoverageSummaryCard.tsx";
+import { ThemeCoverageCard } from "../components/overview/ThemeCoverageCard.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
-import { ThemeCoverage } from "../components/PolicyInsights.tsx";
-import { AnalyseRow, CoverageSummaryCard } from "../components/PolicyRail.tsx";
 import {
   Badge,
   Callout,
@@ -239,7 +240,7 @@ export const CoveragePage = () => {
         {data && framework.data && (
           <aside className="space-y-4" aria-label="Summary">
             <CoverageSummaryCard coverage={data} />
-            <ThemeCoverage coverage={data} controls={framework.data} />
+            <ThemeCoverageCard coverage={data} controls={framework.data} />
             <Card size="2">
               <Text as="p" size="2" color="gray">
                 Not every control applies to every organisation. Which ones do is decided in a

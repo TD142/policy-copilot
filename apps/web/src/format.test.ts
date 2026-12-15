@@ -10,4 +10,10 @@ describe("formatRelative", () => {
     expect(formatRelative("2026-12-14T12:00:00.000Z", now)).toBe("yesterday");
     expect(formatRelative("2026-12-12T12:00:00.000Z", now)).toBe("3 days ago");
   });
+
+  it("never rounds up into a bigger number of the same unit", () => {
+    expect(formatRelative("2026-12-15T11:00:20.000Z", now)).toBe("59 minutes ago");
+    expect(formatRelative("2026-12-14T12:20:00.000Z", now)).toBe("23 hours ago");
+    expect(formatRelative("2025-12-20T12:00:00.000Z", now)).toBe("11 months ago");
+  });
 });
