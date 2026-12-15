@@ -1,13 +1,13 @@
 import type { Analysis, Block, Control, Gap, Mapping } from "@policy-copilot/core";
 import type { Editor } from "@tiptap/core";
 import { useEffect, useRef, useState } from "react";
-import { groupByTheme } from "../analysis.ts";
-import { setHighlightedBlock, showBlock } from "../editor/citations.ts";
-import type { PendingSuggestions } from "../editor/usePendingSuggestions.ts";
-import { formatDateTime } from "../format.ts";
-import { useAnalyseDocument, useFramework, useLatestAnalysis } from "../queries.ts";
-import { ErrorNotice } from "./ErrorNotice.tsx";
-import { Badge, Button, Callout, Flex, Heading, Skeleton, Text } from "./ui/index.ts";
+import { groupByTheme } from "../../analysis.ts";
+import { setHighlightedBlock, showBlock } from "../../editor/citations.ts";
+import type { PendingSuggestions } from "../../editor/usePendingSuggestions.ts";
+import { formatDateTime } from "../../format.ts";
+import { useAnalyseDocument, useFramework, useLatestAnalysis } from "../../queries.ts";
+import { ErrorNotice } from "../ErrorNotice.tsx";
+import { Badge, Button, Callout, Flex, Heading, Skeleton, Text } from "../ui/index.ts";
 import { SuggestAction, SuggestionsContext } from "./SuggestAction.tsx";
 
 const HIGHLIGHT_MS = 2500;

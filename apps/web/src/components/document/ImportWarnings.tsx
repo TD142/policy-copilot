@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Callout, Flex } from "./ui/index.ts";
+import { Button, Callout, Flex } from "../ui/index.ts";
 
 /** What the importer simplified or left out; the import itself succeeded. */
 export const ImportWarnings = ({ warnings }: { warnings: string[] }) => {

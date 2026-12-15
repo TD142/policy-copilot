@@ -72,4 +72,10 @@
   --jade-10: #4a8a73;
   --jade-11: #8cc7ae;
   --jade-12: #c9eadb;
+
+  /* Radix's dark amber is a bright yellow that shouts next to this green; a warm ochre instead. */
+  --amber-9: #c99a45;
+  --amber-10: #d6a853;
+  --amber-11: #e0b46a;
+  --amber-a11: #e0b46a;
 }

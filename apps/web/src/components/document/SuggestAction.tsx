@@ -1,8 +1,8 @@
 import { createContext, useContext } from "react";
-import type { PendingSuggestions } from "../editor/usePendingSuggestions.ts";
-import { useSuggest } from "../queries.ts";
-import { ErrorNotice } from "./ErrorNotice.tsx";
-import { Button, Flex, Text } from "./ui/index.ts";
+import type { PendingSuggestions } from "../../editor/usePendingSuggestions.ts";
+import { useSuggest } from "../../queries.ts";
+import { ErrorNotice } from "../ErrorNotice.tsx";
+import { Button, Flex, Text } from "../ui/index.ts";
 
 type SuggestionsContextValue = PendingSuggestions & {
   documentId: string;

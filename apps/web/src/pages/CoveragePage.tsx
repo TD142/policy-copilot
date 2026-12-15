@@ -1,121 +1,24 @@
-import { CoverageStatusSchema, type CoverageStatus } from "@policy-copilot/core";
+import { CoverageStatusSchema, totalsByTheme } from "@policy-copilot/core";
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { coverageByTheme, type CoverageRow } from "../analysis.ts";
+import { coverageByTheme } from "../analysis.ts";
+import { ThemeAccordion, ThemeSection } from "../components/controls/ThemeSection.tsx";
 import { AnalyseRow } from "../components/overview/AnalyseRow.tsx";
 import { STATUS } from "../components/overview/CoverageBar.tsx";
 import { CoverageSummaryCard } from "../components/overview/CoverageSummaryCard.tsx";
-import { ThemeCoverageCard } from "../components/overview/ThemeCoverageCard.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
 import {
-  Badge,
   Callout,
   Card,
   Flex,
   Heading,
   SegmentedControl,
   Skeleton,
-  Table,
   Text,
   TextField,
 } from "../components/ui/index.ts";
 import { useCoverage, useFramework } from "../queries.ts";
-
-const BADGE: Record<CoverageStatus, "jade" | "amber" | "red" | "gray"> = {
-  covered: "jade",
-  partial: "amber",
-  gap: "red",
-  unaddressed: "gray",
-};
-
-const PolicyLinks = ({
-  row,
-  titles,
-}: {
-  row: CoverageRow;
-  titles: ReadonlyMap<string, string>;
-}) => {
-  if (row.coveredBy.length === 0 && row.gapIn.length === 0) return <Text color="gray">–</Text>;
-  const link = (id: string, note?: string) => (
-    <Link to={`/documents/${id}`} className="text-accent hover:underline">
-      {titles.get(id) ?? "Untitled"}
-      {note && <span className="text-muted"> ({note})</span>}
-    </Link>
-  );
-  return (
-    <Flex direction="column" gap="1">
-      {row.coveredBy.length > 0 && (
-        <Text size="2">
-          {row.coveredBy.map((c, i) => (
-            <span key={c.documentId}>
-              {i > 0 && ", "}
-              {link(c.documentId, c.coverage === "partial" ? "partial" : undefined)}
-            </span>
-          ))}
-        </Text>
-      )}
-      {row.gapIn.length > 0 && (
-        <Text size="2">
-          <Text color="gray">Missing from </Text>
-          {row.gapIn.map((id, i) => (
-            <span key={id}>
-              {i > 0 && ", "}
-              {link(id)}
-            </span>
-          ))}
-        </Text>
-      )}
-    </Flex>
-  );
-};
-
-const ThemeTable = ({
-  theme,
-  rows,
-  titles,
-}: {
-  theme: string;
-  rows: CoverageRow[];
-  titles: ReadonlyMap<string, string>;
-}) => (
-  <section aria-labelledby={`theme-${theme}`} className="space-y-2">
-    <Flex align="baseline" gap="2">
-      <Heading size="3" as="h2" id={`theme-${theme}`}>
-        {theme}
-      </Heading>
-      <Text size="2" color="gray">
-        {rows.length} {rows.length === 1 ? "control" : "controls"}
-      </Text>
-    </Flex>
-    <Table.Root variant="surface" layout="fixed">
-      <Table.Header>
-        <Table.Row>
-          <Table.ColumnHeaderCell width="9%">Control</Table.ColumnHeaderCell>
-          <Table.ColumnHeaderCell width="39%">Title</Table.ColumnHeaderCell>
-          <Table.ColumnHeaderCell width="14%">Status</Table.ColumnHeaderCell>
-          <Table.ColumnHeaderCell width="38%">Policies</Table.ColumnHeaderCell>
-        </Table.Row>
-      </Table.Header>
-      <Table.Body>
-        {rows.map((row) => (
-          <Table.Row key={row.controlId} align="center">
-            <Table.RowHeaderCell>
-              <span className="font-mono text-xs text-muted">{row.controlId}</span>
-            </Table.RowHeaderCell>
-            <Table.Cell>{row.control.title}</Table.Cell>
-            <Table.Cell>
-              <Badge color={BADGE[row.status]}>{STATUS[row.status].label}</Badge>
-            </Table.Cell>
-            <Table.Cell>
-              <PolicyLinks row={row} titles={titles} />
-            </Table.Cell>
-          </Table.Row>
-        ))}
-      </Table.Body>
-    </Table.Root>
-  </section>
-);
 
 /** Placeholder rows in the shape of the tables, while coverage loads. */
 const LoadingTables = () => (
@@ -137,6 +40,7 @@ export const CoveragePage = () => {
   const framework = useFramework();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState<string[]>([]);
   const parsed = CoverageStatusSchema.safeParse(params.get("status"));
   const status = parsed.success ? parsed.data : null;
 
@@ -159,6 +63,15 @@ export const CoveragePage = () => {
           }))
           .filter((group) => group.rows.length > 0)
       : [];
+
+  const totals = new Map(
+    data && framework.data
+      ? totalsByTheme(data, framework.data).map((t) => [t.theme, t.totals])
+      : [],
+  );
+  // While searching or filtering, every theme with a match is open; otherwise the user decides.
+  const filtering = !!needle || status !== null;
+  const expanded = filtering ? groups.map((g) => g.theme) : open;
 
   const filter = (next: string) =>
     setParams(next === "all" ? {} : { status: next }, { replace: true });
@@ -227,9 +140,24 @@ export const CoveragePage = () => {
             </Text>
           )}
 
-          {groups.map((group) => (
-            <ThemeTable key={group.theme} theme={group.theme} rows={group.rows} titles={titles} />
-          ))}
+          {groups.length > 0 && (
+            <ThemeAccordion open={expanded} onOpenChange={(next) => !filtering && setOpen(next)}>
+              {groups.map((group) => {
+                const themeTotals = totals.get(group.theme);
+                return (
+                  themeTotals && (
+                    <ThemeSection
+                      key={group.theme}
+                      theme={group.theme}
+                      totals={themeTotals}
+                      rows={group.rows}
+                      titles={titles}
+                    />
+                  )
+                );
+              })}
+            </ThemeAccordion>
+          )}
           {data && framework.data && groups.length === 0 && data.policies.length > 0 && (
             <Text as="p" size="2" color="gray">
               No controls match.
@@ -240,7 +168,6 @@ export const CoveragePage = () => {
         {data && framework.data && (
           <aside className="space-y-4" aria-label="Summary">
             <CoverageSummaryCard coverage={data} />
-            <ThemeCoverageCard coverage={data} controls={framework.data} />
             <Card size="2">
               <Text as="p" size="2" color="gray">
                 Not every control applies to every organisation. Which ones do is decided in a
