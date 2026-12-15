@@ -1,4 +1,4 @@
-import { CoverageStatusSchema, totalsByTheme } from "@policy-copilot/core";
+import { CoverageStatusSchema, ThemeSchema, totalsByTheme } from "@policy-copilot/core";
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -39,7 +39,8 @@ export const CoveragePage = () => {
   const framework = useFramework();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<string[]>([]);
+  // All themes start open: this is the detailed view. Folding one away is the user's choice.
+  const [open, setOpen] = useState<string[]>(ThemeSchema.options);
   const parsed = CoverageStatusSchema.safeParse(params.get("status"));
   const status = parsed.success ? parsed.data : null;
 
