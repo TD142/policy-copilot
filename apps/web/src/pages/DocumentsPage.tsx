@@ -7,6 +7,7 @@ import { CoverageSummaryCard } from "../components/overview/CoverageSummaryCard.
 import { ThemeCoverageCard } from "../components/overview/ThemeCoverageCard.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
 import { ActivityCard } from "../components/policies/ActivityCard.tsx";
+import { Greeting } from "../components/policies/Greeting.tsx";
 import { NeedsAttentionCard } from "../components/policies/NeedsAttentionCard.tsx";
 import { PolicyTable } from "../components/policies/PolicyTable.tsx";
 import { PolicyThemeGrid } from "../components/policies/PolicyThemeGrid.tsx";
@@ -113,8 +114,7 @@ export const DocumentsPage = () => {
     <main
       className={`min-h-screen space-y-6 px-10 py-8 ${dragging ? "outline-2 -outline-offset-8 outline-dashed outline-accent" : ""}`}
     >
-      {/* The breadcrumb names the page; the heading is for screen readers and outlines. */}
-      <h1 className="sr-only">Policies</h1>
+      {overview ? <Greeting coverage={overview.coverage} /> : <h1 className="sr-only">Policies</h1>}
       <input
         ref={input}
         type="file"
