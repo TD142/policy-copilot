@@ -1,4 +1,4 @@
-import { CoverageStatusSchema, ThemeSchema, totalsByTheme } from "@policy-copilot/core";
+import { CoverageStatusSchema, totalsByTheme } from "@policy-copilot/core";
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -39,8 +39,8 @@ export const CoveragePage = () => {
   const framework = useFramework();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
-  // All themes start open: this is the detailed view. Folding one away is the user's choice.
-  const [open, setOpen] = useState<string[]>(ThemeSchema.options);
+  // Themes the user has folded away. Everything else is open: this is the detailed view.
+  const [closed, setClosed] = useState<string[]>([]);
   const parsed = CoverageStatusSchema.safeParse(params.get("status"));
   const status = parsed.success ? parsed.data : null;
 
@@ -69,9 +69,15 @@ export const CoveragePage = () => {
       ? totalsByTheme(data, framework.data).map((t) => [t.theme, t.totals])
       : [],
   );
-  // While searching or filtering, every theme with a match is open; otherwise the user decides.
-  const filtering = !!needle || status !== null;
-  const expanded = filtering ? groups.map((g) => g.theme) : open;
+  // A new search or filter opens every theme with a match again; folding still works after.
+  const filterKey = `${needle}|${status ?? ""}`;
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
+  if (filterKey !== lastFilterKey) {
+    setLastFilterKey(filterKey);
+    setClosed([]);
+  }
+  const shownThemes = groups.map((g) => g.theme);
+  const expanded = shownThemes.filter((theme) => !closed.includes(theme));
 
   const filter = (next: string) =>
     setParams(next === "all" ? {} : { status: next }, { replace: true });
@@ -134,7 +140,10 @@ export const CoveragePage = () => {
           )}
 
           {groups.length > 0 && (
-            <ThemeAccordion open={expanded} onOpenChange={(next) => !filtering && setOpen(next)}>
+            <ThemeAccordion
+              open={expanded}
+              onOpenChange={(next) => setClosed(shownThemes.filter((t) => !next.includes(t)))}
+            >
               {groups.map((group) => {
                 const themeTotals = totals.get(group.theme);
                 return (
