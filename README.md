@@ -161,6 +161,7 @@ Needs Node 22.18+, pnpm and Docker.
 pnpm install
 cp .env.example .env    # set AWS_PROFILE / AWS_REGION for Bedrock
 pnpm db:up              # Postgres on localhost:5434
+pnpm seed               # optional: import the sample policies (add --analyse to map them too)
 pnpm dev                # web on http://localhost:5173, API on http://127.0.0.1:3001 (docs at /docs)
 ```
 
