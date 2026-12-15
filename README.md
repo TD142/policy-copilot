@@ -6,7 +6,10 @@ against the document and the framework before anyone sees it, and an eval suite 
 good the suggestions are. The same tools are available to Claude, or any MCP client, through
 an MCP server.
 
-![The editor with the ISO 27001 mapping panel](docs/screenshot.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.jpg" />
+  <img alt="The Policies dashboard: each policy's Annex A coverage, coverage by theme, what needs attention and recent activity" src="docs/dashboard-light.jpg" />
+</picture>
 
 ## What it does
 
@@ -28,8 +31,15 @@ an MCP server.
 - **Shows coverage across all policies**: every Annex A control with its best status over all
   your policies (covered, partial, gap, not addressed), filterable, with links to the policies
   behind each, built from stored analyses without another model call.
+- **Opens on a dashboard**: each policy's coverage and gaps, coverage by Annex A theme, a
+  policies-by-theme grid, what needs attention and recent activity. Light and dark mode.
 - **Exposes it over MCP**: seven tools for listing, outlining and searching policies, listing
   controls, running the mapping, drafting suggestions and reading coverage.
+
+
+| Editing, with a cited paragraph highlighted | Coverage across every policy |
+| --- | --- |
+| ![The editor: a policy on an A4 page beside its Annex A mapping, with a cited paragraph highlighted](docs/editor.jpg) | ![Coverage: Annex A controls by theme with status and the policies behind each](docs/coverage.jpg) |
 
 ## Architecture
 

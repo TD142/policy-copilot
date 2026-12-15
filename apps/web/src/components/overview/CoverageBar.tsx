@@ -25,7 +25,7 @@ export const CoverageBar = ({
         .join(", ")}
     >
       {/* The track stays put; the coloured part is revealed left to right on first render. */}
-      <div className={`flex h-full w-full ${animated ? "animate-bar-reveal" : ""}`}>
+      <div className={`flex h-full w-full ${animated ? "origin-left animate-bar-reveal" : ""}`}>
         {CoverageStatusSchema.options.map((s) => (
           <div key={s} className={STATUS[s].bar} style={{ width: `${(totals[s] / all) * 100}%` }} />
         ))}
