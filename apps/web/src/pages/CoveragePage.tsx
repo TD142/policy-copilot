@@ -1,79 +1,141 @@
-import { CoverageStatusSchema, type Coverage, type CoverageStatus } from "@policy-copilot/core";
-import { CoverageBar, STATUS } from "../components/CoverageBar.tsx";
+import { CoverageStatusSchema, type CoverageStatus } from "@policy-copilot/core";
+import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { coverageByTheme, type CoverageRow } from "../analysis.ts";
+import { STATUS } from "../components/CoverageBar.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
-import { useAnalyseDocument, useCoverage, useFramework } from "../queries.ts";
+import { ThemeCoverage } from "../components/PolicyInsights.tsx";
+import { AnalyseRow, CoverageSummaryCard } from "../components/PolicyRail.tsx";
+import {
+  Badge,
+  Callout,
+  Card,
+  Flex,
+  Heading,
+  SegmentedControl,
+  Skeleton,
+  Table,
+  Text,
+  TextField,
+} from "../components/ui/index.ts";
+import { useCoverage, useFramework } from "../queries.ts";
 
-const PolicyLink = ({ id, title, note }: { id: string; title: string; note?: string }) => (
-  <Link
-    to={`/documents/${id}`}
-    className="rounded border border-line px-1.5 py-0.5 text-xs text-ink hover:border-accent hover:text-accent"
-  >
-    {title}
-    {note && <span className="text-muted"> · {note}</span>}
-  </Link>
-);
+const BADGE: Record<CoverageStatus, "jade" | "amber" | "red" | "gray"> = {
+  covered: "jade",
+  partial: "amber",
+  gap: "red",
+  unaddressed: "gray",
+};
 
-const Row = ({ row, titles }: { row: CoverageRow; titles: ReadonlyMap<string, string> }) => (
-  <li className="grid gap-x-4 gap-y-1.5 px-4 py-3 sm:grid-cols-[1fr_auto]">
-    <p className="text-sm leading-snug">
-      <span className="mr-1.5 font-mono text-xs text-muted">{row.control.id}</span>
-      <span className="font-medium">{row.control.title}</span>
-    </p>
-    <span
-      className={`justify-self-start rounded px-1.5 py-0.5 text-[11px] font-medium sm:justify-self-end ${STATUS[row.status].pill}`}
-    >
-      {STATUS[row.status].label}
-    </span>
-    {(row.coveredBy.length > 0 || row.gapIn.length > 0) && (
-      <div className="flex flex-wrap items-center gap-1.5 sm:col-span-2">
-        {row.coveredBy.map((c) => (
-          <PolicyLink
-            key={c.documentId}
-            id={c.documentId}
-            title={titles.get(c.documentId) ?? "Untitled"}
-            note={c.coverage === "partial" ? "partial" : undefined}
-          />
-        ))}
-        {row.gapIn.length > 0 && <span className="text-xs text-muted">Missing from:</span>}
-        {row.gapIn.map((id) => (
-          <PolicyLink key={id} id={id} title={titles.get(id) ?? "Untitled"} />
-        ))}
-      </div>
-    )}
-  </li>
-);
-
-const NeedsAnalysis = ({ policy }: { policy: Coverage["policies"][number] }) => {
-  const analyse = useAnalyseDocument(policy.id);
+const PolicyLinks = ({
+  row,
+  titles,
+}: {
+  row: CoverageRow;
+  titles: ReadonlyMap<string, string>;
+}) => {
+  if (row.coveredBy.length === 0 && row.gapIn.length === 0) return <Text color="gray">–</Text>;
+  const link = (id: string, note?: string) => (
+    <Link to={`/documents/${id}`} className="text-accent hover:underline">
+      {titles.get(id) ?? "Untitled"}
+      {note && <span className="text-muted"> ({note})</span>}
+    </Link>
+  );
   return (
-    <li className="space-y-1">
-      <div className="flex flex-wrap items-center gap-3">
-        <PolicyLink
-          id={policy.id}
-          title={policy.title}
-          note={policy.analysis === "none" ? "not analysed" : "changed since"}
-        />
-        <button
-          type="button"
-          onClick={() => analyse.mutate()}
-          disabled={analyse.isPending}
-          className="text-xs font-medium text-accent hover:text-accent-strong disabled:opacity-40"
-        >
-          {analyse.isPending ? "Analysing…" : "Analyse"}
-        </button>
-      </div>
-      {analyse.isError && <ErrorNotice error={analyse.error} />}
-    </li>
+    <Flex direction="column" gap="1">
+      {row.coveredBy.length > 0 && (
+        <Text size="2">
+          {row.coveredBy.map((c, i) => (
+            <span key={c.documentId}>
+              {i > 0 && ", "}
+              {link(c.documentId, c.coverage === "partial" ? "partial" : undefined)}
+            </span>
+          ))}
+        </Text>
+      )}
+      {row.gapIn.length > 0 && (
+        <Text size="2">
+          <Text color="gray">Missing from </Text>
+          {row.gapIn.map((id, i) => (
+            <span key={id}>
+              {i > 0 && ", "}
+              {link(id)}
+            </span>
+          ))}
+        </Text>
+      )}
+    </Flex>
   );
 };
+
+const ThemeTable = ({
+  theme,
+  rows,
+  titles,
+}: {
+  theme: string;
+  rows: CoverageRow[];
+  titles: ReadonlyMap<string, string>;
+}) => (
+  <section aria-labelledby={`theme-${theme}`} className="space-y-2">
+    <Flex align="baseline" gap="2">
+      <Heading size="3" as="h2" id={`theme-${theme}`}>
+        {theme}
+      </Heading>
+      <Text size="2" color="gray">
+        {rows.length} {rows.length === 1 ? "control" : "controls"}
+      </Text>
+    </Flex>
+    <Table.Root variant="surface" layout="fixed">
+      <Table.Header>
+        <Table.Row>
+          <Table.ColumnHeaderCell width="9%">Control</Table.ColumnHeaderCell>
+          <Table.ColumnHeaderCell width="39%">Title</Table.ColumnHeaderCell>
+          <Table.ColumnHeaderCell width="14%">Status</Table.ColumnHeaderCell>
+          <Table.ColumnHeaderCell width="38%">Policies</Table.ColumnHeaderCell>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        {rows.map((row) => (
+          <Table.Row key={row.controlId} align="center">
+            <Table.RowHeaderCell>
+              <span className="font-mono text-xs text-muted">{row.controlId}</span>
+            </Table.RowHeaderCell>
+            <Table.Cell>{row.control.title}</Table.Cell>
+            <Table.Cell>
+              <Badge color={BADGE[row.status]}>{STATUS[row.status].label}</Badge>
+            </Table.Cell>
+            <Table.Cell>
+              <PolicyLinks row={row} titles={titles} />
+            </Table.Cell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+    </Table.Root>
+  </section>
+);
+
+/** Placeholder rows in the shape of the tables, while coverage loads. */
+const LoadingTables = () => (
+  <div className="space-y-2" aria-busy="true" aria-label="Loading coverage">
+    <Skeleton width="160px" height="20px" />
+    <Card size="1">
+      <Flex direction="column" gap="3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} height="20px" />
+        ))}
+      </Flex>
+    </Card>
+  </div>
+);
 
 /** Annex A coverage across every policy, from each one's latest stored analysis. */
 export const CoveragePage = () => {
   const coverage = useCoverage();
   const framework = useFramework();
   const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState("");
   const parsed = CoverageStatusSchema.safeParse(params.get("status"));
   const status = parsed.success ? parsed.data : null;
 
@@ -81,109 +143,112 @@ export const CoveragePage = () => {
   const data = coverage.data;
   const titles = new Map(data?.policies.map((p) => [p.id, p.title]));
   const needsAnalysis = data?.policies.filter((p) => p.analysis !== "current") ?? [];
-  const groups = data && framework.data ? coverageByTheme(data, framework.data, status) : [];
+  const needle = query.trim().toLowerCase();
+  const groups =
+    data && framework.data
+      ? coverageByTheme(data, framework.data, status)
+          .map((group) => ({
+            ...group,
+            rows: group.rows.filter(
+              (row) =>
+                !needle ||
+                row.controlId.toLowerCase().includes(needle) ||
+                row.control.title.toLowerCase().includes(needle),
+            ),
+          }))
+          .filter((group) => group.rows.length > 0)
+      : [];
 
-  const filter = (next: CoverageStatus | null) =>
-    setParams(next ? { status: next } : {}, { replace: true });
+  const filter = (next: string) =>
+    setParams(next === "all" ? {} : { status: next }, { replace: true });
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 px-5 py-10">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Coverage</h1>
-        <p className="text-sm text-muted">
+    <main className="min-h-screen space-y-6 px-10 py-10">
+      <div>
+        <Heading size="7" as="h1">
+          Coverage
+        </Heading>
+        <Text as="p" size="2" color="gray" mt="1">
           ISO/IEC 27001:2022 Annex A across all your policies, from each policy's latest analysis.
-        </p>
+        </Text>
       </div>
 
       {error && <ErrorNotice error={error} />}
-      {(coverage.isPending || framework.isPending) && !error && (
-        <p className="text-sm text-muted">Loading…</p>
-      )}
 
-      {data && (
-        <>
-          {data.policies.length === 0 && (
-            <p className="text-sm text-muted">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-6">
+          {needsAnalysis.length > 0 && (
+            <Callout.Root color="amber">
+              <Callout.Text>
+                Until these are analysed, coverage leaves them out or uses an older result.
+              </Callout.Text>
+              <ul className="mt-1 space-y-3">
+                {needsAnalysis.map((p) => (
+                  <AnalyseRow key={p.id} policy={p} />
+                ))}
+              </ul>
+            </Callout.Root>
+          )}
+
+          <Flex align="center" gap="3" wrap="wrap">
+            <TextField.Root
+              placeholder="Search controls"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search controls by id or title"
+              className="w-64"
+            >
+              <TextField.Slot>
+                <MagnifyingGlassIcon />
+              </TextField.Slot>
+            </TextField.Root>
+            <SegmentedControl.Root value={status ?? "all"} onValueChange={filter}>
+              <SegmentedControl.Item value="all">
+                All {data?.controls.length ?? ""}
+              </SegmentedControl.Item>
+              {CoverageStatusSchema.options.map((s) => (
+                <SegmentedControl.Item key={s} value={s}>
+                  {STATUS[s].label} {data?.totals[s] ?? ""}
+                </SegmentedControl.Item>
+              ))}
+            </SegmentedControl.Root>
+          </Flex>
+
+          {(coverage.isPending || framework.isPending) && !error && <LoadingTables />}
+
+          {data?.policies.length === 0 && (
+            <Text as="p" size="2" color="gray">
               No policies yet.{" "}
               <Link to="/" className="text-accent hover:underline">
-                Upload one
+                Import one
               </Link>{" "}
               and analyse it to see coverage here.
-            </p>
+            </Text>
           )}
-
-          {needsAnalysis.length > 0 && (
-            <div className="space-y-2 rounded-lg border border-warn/30 bg-warn-soft px-4 py-3 text-sm">
-              <p className="text-ink">
-                Until these are analysed, coverage leaves them out or uses an older result:
-              </p>
-              <ul className="space-y-1.5">
-                {needsAnalysis.map((p) => (
-                  <NeedsAnalysis key={p.id} policy={p} />
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <section className="space-y-3" aria-label="Summary">
-            <CoverageBar totals={data.totals} />
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => filter(null)}
-                aria-pressed={status === null}
-                className={`rounded-full border px-2.5 py-1 text-xs ${status === null ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink"}`}
-              >
-                All {data.controls.length}
-              </button>
-              {CoverageStatusSchema.options.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => filter(status === s ? null : s)}
-                  aria-pressed={status === s}
-                  className={`rounded-full border px-2.5 py-1 text-xs ${status === s ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink"}`}
-                >
-                  <span
-                    aria-hidden
-                    className={`mr-1.5 inline-block size-2 rounded-full ${STATUS[s].bar}`}
-                  />
-                  {STATUS[s].label} {data.totals[s]}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-muted">
-              Not every control applies to every organisation; which ones do is decided in a
-              Statement of Applicability, so "not addressed" is a prompt to check, not a failure.
-            </p>
-          </section>
 
           {groups.map((group) => (
-            <section
-              key={group.theme}
-              aria-labelledby={`theme-${group.theme}`}
-              className="space-y-2"
-            >
-              <h2
-                id={`theme-${group.theme}`}
-                className="text-xs font-medium uppercase tracking-wider text-muted"
-              >
-                {group.theme}
-              </h2>
-              <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-                {group.rows.map((row) => (
-                  <Row key={row.controlId} row={row} titles={titles} />
-                ))}
-              </ul>
-            </section>
+            <ThemeTable key={group.theme} theme={group.theme} rows={group.rows} titles={titles} />
           ))}
-          {status && groups.length === 0 && (
-            <p className="text-sm text-muted">
-              No controls are {STATUS[status].label.toLowerCase()}.
-            </p>
+          {data && framework.data && groups.length === 0 && data.policies.length > 0 && (
+            <Text as="p" size="2" color="gray">
+              No controls match.
+            </Text>
           )}
-        </>
-      )}
+        </div>
+
+        {data && framework.data && (
+          <aside className="space-y-4" aria-label="Summary">
+            <CoverageSummaryCard coverage={data} />
+            <ThemeCoverage coverage={data} controls={framework.data} />
+            <Card size="2">
+              <Text as="p" size="2" color="gray">
+                Not every control applies to every organisation. Which ones do is decided in a
+                Statement of Applicability, so "not addressed" is a prompt to check, not a failure.
+              </Text>
+            </Card>
+          </aside>
+        )}
+      </div>
     </main>
   );
 };

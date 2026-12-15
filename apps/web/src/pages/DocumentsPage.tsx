@@ -12,12 +12,14 @@ import {
   AlertDialog,
   Badge,
   Button,
+  Card,
   Dialog,
   DropdownMenu,
   Flex,
   Heading,
   IconButton,
   SegmentedControl,
+  Skeleton,
   Table,
   Text,
   TextField,
@@ -326,9 +328,13 @@ export const DocumentsPage = () => {
           {documents.isError && <ErrorNotice error={documents.error} />}
           {coverage.isError && <ErrorNotice error={coverage.error} />}
           {documents.isPending && (
-            <Text as="p" size="2" color="gray">
-              Loading…
-            </Text>
+            <Card size="1" aria-busy="true" aria-label="Loading policies">
+              <Flex direction="column" gap="3">
+                {Array.from({ length: 4 }, (_, i) => (
+                  <Skeleton key={i} height="24px" />
+                ))}
+              </Flex>
+            </Card>
           )}
           {documents.data?.length === 0 && (
             <Text as="p" size="2" color="gray">

@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { Layout } from "./components/Layout.tsx";
+import { applyAppearance, initialAppearance } from "./appearance.ts";
 import { Theme } from "./components/ui/index.ts";
 import "@fontsource-variable/instrument-sans";
 import "./index.css";
@@ -27,6 +28,9 @@ const router = createBrowserRouter([
   },
 ]);
 
+const appearance = initialAppearance();
+applyAppearance(appearance);
+
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");
 
@@ -34,7 +38,7 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <Theme
-        appearance="light"
+        appearance={appearance}
         accentColor="jade"
         grayColor="sand"
         radius="small"

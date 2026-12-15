@@ -45,3 +45,23 @@
     "Helvetica Neue", sans-serif;
   --heading-letter-spacing: -0.01em;
 }
+
+/* The same green on a dark ground: low steps are deep tints, step 11 is the readable text green. */
+.radix-themes.dark {
+  --color-background: #111110;
+  --color-panel-solid: #1a1a19;
+  --color-surface: #1a1a19;
+
+  --jade-1: #0e1513;
+  --jade-2: #121c18;
+  --jade-3: #16261f;
+  --jade-4: #1a3027;
+  --jade-5: #1f3a2f;
+  --jade-6: #254538;
+  --jade-7: #2d5444;
+  --jade-8: #366653;
+  --jade-9: #3f7a65;
+  --jade-10: #4a8a73;
+  --jade-11: #8cc7ae;
+  --jade-12: #c9eadb;
+}

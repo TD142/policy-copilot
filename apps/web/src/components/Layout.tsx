@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { Link, NavLink, Outlet, useMatch } from "react-router";
 import { useDocument } from "../queries.ts";
-import { Badge } from "./ui/index.ts";
+import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
+import { applyAppearance } from "../appearance.ts";
+import { Badge, IconButton, useThemeContext } from "./ui/index.ts";
 
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg
@@ -83,6 +85,25 @@ const Breadcrumb = () => {
   );
 };
 
+const AppearanceToggle = () => {
+  const { appearance, onAppearanceChange } = useThemeContext();
+  const next = appearance === "dark" ? "light" : "dark";
+  return (
+    <IconButton
+      variant="ghost"
+      color="gray"
+      aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`}
+      onClick={() => {
+        onAppearanceChange(next);
+        applyAppearance(next);
+      }}
+    >
+      {appearance === "dark" ? <SunIcon /> : <MoonIcon />}
+    </IconButton>
+  );
+};
+
 /**
  * Top bar over a sidebar. On a policy the editor needs the width (A4 page plus the analysis
  * panel), so the sidebar shrinks to icons there.
@@ -102,10 +123,11 @@ export const Layout = () => {
         </Link>
         <Separator />
         <Breadcrumb />
-        <div className="ml-auto shrink-0">
+        <div className="ml-auto flex shrink-0 items-center gap-3">
           <Badge variant="outline" color="gray" size="2">
             ISO/IEC 27001:2022
           </Badge>
+          <AppearanceToggle />
         </div>
       </header>
 

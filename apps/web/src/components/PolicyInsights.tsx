@@ -11,7 +11,7 @@ const SHORT: Record<Theme, string> = {
   Technological: "Tech.",
 };
 
-const ThemeCoverage = ({
+export const ThemeCoverage = ({
   coverage,
   controls,
 }: {
@@ -118,7 +118,7 @@ const PolicyThemeGrid = ({
                         className="h-9 rounded-sm text-center tabular-nums"
                         style={{
                           // Never fully transparent, so an empty cell still reads as a cell.
-                          background: `color-mix(in srgb, var(--color-accent) ${Math.round(6 + share * 74)}%, white)`,
+                          background: `color-mix(in srgb, var(--color-accent) ${Math.round(6 + share * 74)}%, var(--color-surface))`,
                           color: share > 0.5 ? "white" : undefined,
                         }}
                       >
