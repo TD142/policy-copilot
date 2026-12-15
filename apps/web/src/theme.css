@@ -1,0 +1,47 @@
+/*
+ * Radix Themes, tuned to Policy Copilot: warm paper background, solid white panels and one
+ * deep green. <Theme accentColor="jade" grayColor="sand"> in main.tsx; the jade scale is
+ * replaced here so every accent-coloured component uses our green.
+ */
+.radix-themes {
+  --color-background: #ffffff;
+  --color-panel-solid: #ffffff;
+  --color-surface: #ffffff;
+
+  --jade-1: #fbfcfb;
+  --jade-2: #f4f7f5;
+  --jade-3: #e6eee9;
+  --jade-4: #d9e6de;
+  --jade-5: #cbdcd2;
+  --jade-6: #b9cec2;
+  --jade-7: #9fbaab;
+  --jade-8: #7c9e8c;
+  --jade-9: #2e5a4c;
+  --jade-10: #23463b;
+  --jade-11: #2e5a4c;
+  --jade-12: #16302a;
+
+  /* Light mode only, so the alpha steps can be the solid ones. */
+  --jade-a1: var(--jade-1);
+  --jade-a2: var(--jade-2);
+  --jade-a3: var(--jade-3);
+  --jade-a4: var(--jade-4);
+  --jade-a5: var(--jade-5);
+  --jade-a6: var(--jade-6);
+  --jade-a7: var(--jade-7);
+  --jade-a8: var(--jade-8);
+  --jade-a9: var(--jade-9);
+  --jade-a10: var(--jade-10);
+  --jade-a11: var(--jade-11);
+  --jade-a12: var(--jade-12);
+
+  --jade-contrast: #ffffff;
+  --jade-surface: var(--jade-2);
+  --jade-indicator: var(--jade-9);
+  --jade-track: var(--jade-9);
+
+  --default-font-family:
+    "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
+  --heading-letter-spacing: -0.01em;
+}

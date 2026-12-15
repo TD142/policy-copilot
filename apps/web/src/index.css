@@ -1,4 +1,9 @@
+/* Radix Themes sits between Tailwind's reset (base) and its utilities: the reset can't strip
+   Radix component styles, and a utility class still wins when we add one. */
+@layer theme, base, radix, components, utilities;
 @import "tailwindcss";
+@import "@radix-ui/themes/styles.css" layer(radix);
+@import "./theme.css";
 
 @theme {
   --color-canvas: #ebe9e3;
@@ -15,14 +20,15 @@
   --color-danger-soft: #f6e3e1;
 
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-document: Calibri, Carlito, "Segoe UI", ui-sans-serif, sans-serif;
 }
 
 @layer base {
   html {
-    @apply bg-canvas text-ink antialiased;
+    @apply bg-surface text-ink antialiased;
   }
 
   :focus-visible {

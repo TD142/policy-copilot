@@ -2,12 +2,12 @@ import type { PolicyDocument } from "@policy-copilot/core";
 import { useMutation } from "@tanstack/react-query";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useBlocker, useLocation, useParams } from "react-router";
+import { useBlocker, useLocation, useParams } from "react-router";
 import { AnalysisPanel } from "../components/AnalysisPanel.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
 import { ImportWarnings } from "../components/ImportWarnings.tsx";
 import { editorExtensions } from "../editor/extensions.ts";
-import { Divider, FormattingToolbar } from "../editor/FormattingToolbar.tsx";
+import { FormattingToolbar } from "../editor/FormattingToolbar.tsx";
 import { usePendingSuggestions } from "../editor/usePendingSuggestions.ts";
 import { formatDateTime } from "../format.ts";
 import { api } from "../api.ts";
@@ -118,13 +118,9 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
 
   return (
     <>
-      <div className="sticky top-0 z-10 border-b border-line bg-surface">
+      <div className="sticky top-12 z-10 border-b border-line bg-surface">
         <div className="flex h-12 items-center gap-3 px-5">
-          <Link to="/" className="text-sm text-muted hover:text-ink">
-            ← Policies
-          </Link>
-          <h1 className="min-w-0 truncate text-sm font-semibold">{doc.title}</h1>
-          <Divider />
+          <h1 className="sr-only">{doc.title}</h1>
           {editor && <FormattingToolbar editor={editor} />}
           <div className="ml-auto flex items-center gap-4">
             <label className="flex items-center gap-1.5 text-xs text-muted">
@@ -177,7 +173,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
       )}
 
       <div className="flex items-start">
-        <main className="min-w-0 flex-1 overflow-x-auto">
+        <main className="min-w-0 flex-1 self-stretch overflow-x-auto bg-canvas">
           <div className="mx-auto w-fit space-y-4 px-6 py-8">
             <ImportWarnings warnings={warnings} />
             {save.isError && <ErrorNotice error={save.error} />}
@@ -188,7 +184,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
         </main>
         <aside
           aria-label="ISO 27001 mapping"
-          className="sticky top-12 h-[calc(100vh-3rem)] w-[380px] shrink-0 overflow-y-auto border-l border-line bg-surface"
+          className="sticky top-24 h-[calc(100vh-6rem)] w-[380px] shrink-0 overflow-y-auto border-l border-line bg-surface"
         >
           <AnalysisPanel
             documentId={doc.id}

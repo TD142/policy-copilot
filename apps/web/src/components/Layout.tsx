@@ -1,37 +1,145 @@
-import { Link, NavLink, Outlet } from "react-router";
+import type { ReactNode } from "react";
+import { Link, NavLink, Outlet, useMatch } from "react-router";
+import { useDocument } from "../queries.ts";
+import { Badge } from "./ui/index.ts";
+
+const Icon = ({ children }: { children: ReactNode }) => (
+  <svg
+    aria-hidden
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="size-[18px] shrink-0"
+  >
+    {children}
+  </svg>
+);
 
 const NAV = [
-  { to: "/", label: "Policies" },
-  { to: "/coverage", label: "Coverage" },
+  {
+    to: "/",
+    label: "Policies",
+    icon: (
+      <Icon>
+        <path d="M6 3h8l4 4v14H6z" />
+        <path d="M14 3v4h4M9 12h6M9 16h6" />
+      </Icon>
+    ),
+  },
+  {
+    to: "/coverage",
+    label: "Coverage",
+    icon: (
+      <Icon>
+        <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
+      </Icon>
+    ),
+  },
 ];
 
-export const Layout = () => (
-  <div className="min-h-screen">
-    <header className="border-b border-line bg-surface/70 backdrop-blur">
-      <div className="flex h-12 items-center px-5">
-        <Link to="/" className="flex items-baseline gap-2 text-sm font-semibold tracking-tight">
-          <span
-            aria-hidden
-            className="inline-block size-2.5 translate-y-px rounded-[2px] bg-accent"
-          />
+/** A "P" built from a bar and a bowl, with a green seal: Policy, approved. */
+const Logo = () => (
+  <svg aria-hidden viewBox="0 0 24 24" className="size-6 shrink-0">
+    <rect x="3" y="2.5" width="5" height="19" rx="1" className="fill-ink" />
+    <path d="M8 2.5h4a6.5 6.5 0 0 1 0 13H8z" className="fill-ink" />
+    <circle cx="17.5" cy="18" r="3.5" className="fill-accent" />
+  </svg>
+);
+
+const Separator = () => (
+  <span aria-hidden className="text-line">
+    /
+  </span>
+);
+
+const DocumentCrumb = ({ id }: { id: string }) => {
+  const document = useDocument(id);
+  return (
+    <>
+      <Link to="/" className="text-muted hover:text-ink">
+        Policies
+      </Link>
+      <Separator />
+      <span className="truncate font-medium">{document.data?.title ?? "…"}</span>
+    </>
+  );
+};
+
+/** Where you are, after the app name: the page, or Policies / the policy's title. */
+const Breadcrumb = () => {
+  const document = useMatch("/documents/:id");
+  const coverage = useMatch("/coverage");
+  return (
+    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
+      {document?.params.id ? (
+        <DocumentCrumb id={document.params.id} />
+      ) : (
+        <span className="font-medium">{coverage ? "Coverage" : "Policies"}</span>
+      )}
+    </nav>
+  );
+};
+
+/**
+ * Top bar over a sidebar. On a policy the editor needs the width (A4 page plus the analysis
+ * panel), so the sidebar shrinks to icons there.
+ */
+export const Layout = () => {
+  const compact = useMatch("/documents/:id") !== null;
+
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-line bg-surface px-4">
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight"
+        >
+          <Logo />
           Policy Copilot
         </Link>
-        <nav className="ml-8 flex gap-5 text-sm">
-          {NAV.map(({ to, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end
-              className={({ isActive }) =>
-                isActive ? "font-medium text-ink" : "text-muted hover:text-ink"
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-        </nav>
+        <Separator />
+        <Breadcrumb />
+        <div className="ml-auto shrink-0">
+          <Badge variant="outline" color="gray" size="2">
+            ISO/IEC 27001:2022
+          </Badge>
+        </div>
+      </header>
+
+      <div className="flex">
+        <aside
+          className={`sticky top-12 h-[calc(100vh-3rem)] shrink-0 border-r border-line bg-surface py-3 ${compact ? "w-14 px-2" : "w-56 px-3"}`}
+        >
+          <nav aria-label="Main" className="flex flex-col gap-0.5">
+            {NAV.map(({ to, label, icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end
+                aria-label={compact ? label : undefined}
+                title={compact ? label : undefined}
+                className={({ isActive }) =>
+                  `flex h-9 items-center gap-3 rounded-md px-2.5 text-sm ${
+                    // A policy belongs under Policies.
+                    isActive || (compact && to === "/")
+                      ? "bg-accent-soft font-medium text-accent-strong"
+                      : "text-muted hover:bg-canvas hover:text-ink"
+                  }`
+                }
+              >
+                {icon}
+                {!compact && label}
+              </NavLink>
+            ))}
+          </nav>
+        </aside>
+        <div className="min-w-0 flex-1">
+          <Outlet />
+        </div>
       </div>
-    </header>
-    <Outlet />
-  </div>
-);
+    </div>
+  );
+};

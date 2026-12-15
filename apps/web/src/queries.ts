@@ -8,7 +8,15 @@ const keys = {
   analysis: (id: string) => ["documents", id, "analysis"] as const,
   framework: ["framework"] as const,
   coverage: ["coverage"] as const,
+  activity: ["activity"] as const,
 };
+
+/** Anything that adds, changes or removes a policy or an analysis moves these. */
+const refreshOverview = (queryClient: ReturnType<typeof useQueryClient>) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: keys.coverage }),
+    queryClient.invalidateQueries({ queryKey: keys.activity }),
+  ]);
 
 export const useDocuments = () =>
   useQuery({ queryKey: keys.documents, queryFn: api.listDocuments });
@@ -22,6 +30,7 @@ export const useUploadDocument = () => {
     mutationFn: api.uploadDocument,
     onSuccess: ({ document }) => {
       queryClient.setQueryData(keys.document(document.id), document);
+      void refreshOverview(queryClient);
       return queryClient.invalidateQueries({ queryKey: keys.documents, exact: true });
     },
   });
@@ -39,6 +48,7 @@ export const useSaveDocument = (id: string) => {
     onSuccess: (saved: PolicyDocument) => {
       queryClient.setQueryData(keys.document(id), saved);
       return Promise.all([
+        refreshOverview(queryClient),
         queryClient.invalidateQueries({ queryKey: keys.documents, exact: true }),
         // The text may have changed, which makes the stored analysis stale.
         queryClient.invalidateQueries({ queryKey: keys.analysis(id) }),
@@ -55,7 +65,7 @@ export const useRenameDocument = (id: string) => {
       queryClient.setQueryData(keys.document(id), document);
       // The title is part of the analysis input, so the stored analysis is now stale.
       void queryClient.invalidateQueries({ queryKey: keys.analysis(id) });
-      void queryClient.invalidateQueries({ queryKey: keys.coverage });
+      void refreshOverview(queryClient);
       return queryClient.invalidateQueries({ queryKey: keys.documents, exact: true });
     },
   });
@@ -67,7 +77,7 @@ export const useDeleteDocument = (id: string) => {
     mutationFn: () => api.deleteDocument(id),
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: keys.document(id) });
-      void queryClient.invalidateQueries({ queryKey: keys.coverage });
+      void refreshOverview(queryClient);
       return queryClient.invalidateQueries({ queryKey: keys.documents, exact: true });
     },
   });
@@ -78,6 +88,8 @@ export const useFramework = () =>
   useQuery({ queryKey: keys.framework, queryFn: api.getFramework, staleTime: Infinity });
 
 /** Refetched whenever the page opens, so it reflects analyses run since. */
+export const useActivity = () => useQuery({ queryKey: keys.activity, queryFn: api.getActivity });
+
 export const useCoverage = () => useQuery({ queryKey: keys.coverage, queryFn: api.getCoverage });
 
 export const useLatestAnalysis = (id: string) =>
@@ -93,7 +105,7 @@ export const useAnalyseDocument = (id: string) => {
     mutationFn: () => api.analyseDocument(id),
     onSuccess: (analysis: Analysis) => {
       queryClient.setQueryData<LatestAnalysis>(keys.analysis(id), { analysis, current: true });
-      void queryClient.invalidateQueries({ queryKey: keys.coverage });
+      void refreshOverview(queryClient);
     },
   });
 };

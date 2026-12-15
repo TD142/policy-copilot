@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { Layout } from "./components/Layout.tsx";
+import { Theme } from "./components/ui/index.ts";
+import "@fontsource-variable/instrument-sans";
 import "./index.css";
 import { CoveragePage } from "./pages/CoveragePage.tsx";
 import { DocumentPage } from "./pages/DocumentPage.tsx";
@@ -31,7 +33,16 @@ if (!root) throw new Error("Missing #root element");
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <Theme
+        appearance="light"
+        accentColor="jade"
+        grayColor="sand"
+        radius="small"
+        panelBackground="solid"
+        scaling="95%"
+      >
+        <RouterProvider router={router} />
+      </Theme>
     </QueryClientProvider>
   </StrictMode>,
 );

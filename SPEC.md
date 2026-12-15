@@ -163,8 +163,15 @@ README section: how to add it to Claude Desktop config, with a screenshot.
 
 ## 10. Web (`apps/web`)
 
-- Pages: document list + upload, with inline rename and delete (confirmed inline; analyses
-  are deleted with the policy); document view (editor left, panel right); coverage.
+- Shell: top bar (app mark, breadcrumb, framework) over a sidebar; the sidebar shrinks to icons
+  on a policy so the A4 page and the panel fit.
+- Policies (home): a table (search; filters All / Needs analysis / Has gaps; per-policy
+  coverage bar, covered / partial / gap counts, last analysed) with rename and delete in a row
+  menu (dialogs; analyses are deleted with the policy). Under it, coverage by Annex A theme and
+  a policies × themes grid; beside it, overall coverage, what needs attention (out-of-date
+  policies with Analyse, top gaps) and recent activity (`GET /activity`: imports, edits and
+  analyses, newest first). Import from a button or by dropping a .docx anywhere on the page.
+- Document view (editor left, panel right); coverage.
 - Coverage (`GET /coverage`): every Annex A control with its best status across all policies'
   latest stored analyses (covered > partial > gap > not addressed), grouped by theme, filterable
   by status, with links to the policies behind each. Policies never analysed or changed since
@@ -177,7 +184,11 @@ README section: how to add it to Claude Desktop config, with a screenshot.
   `POST /documents/:id/suggestions` → shown in the document as decorations (rewrite struck
   through, proposed text beneath its anchor) with Accept / Reject in the document and the panel.
   Accept is an ordinary undoable edit; rewrites keep the block id.
-- TanStack Query for server state; Tailwind; accessible (buttons, labels, focus).
+- TanStack Query for server state; accessible (buttons, labels, focus).
+- Components: Radix Themes, re-exported from `components/ui` so pages import from one place;
+  `theme.css` replaces the accent scale with the brand green and sets panels, radius and the
+  Instrument Sans font. Radix CSS sits in a cascade layer between Tailwind's reset and its
+  utilities, so Tailwind is used for layout around the components.
 - Original, restrained visual design — not a default template look.
 
 ## 10a. Pagination and export (fidelity)

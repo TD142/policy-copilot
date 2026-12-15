@@ -9,6 +9,7 @@ import {
   PolicyDocumentSchema,
   UploadResultSchema,
   type TipTapNode,
+  ActivitySchema,
 } from "@policy-copilot/core";
 import { z } from "zod";
 
@@ -70,6 +71,8 @@ export const api = {
   deleteDocument: (id: string) => request(`/documents/${id}`, z.null(), { method: "DELETE" }),
 
   getFramework: () => request("/framework", z.array(ControlSchema)),
+
+  getActivity: () => request("/activity?limit=8", ActivitySchema),
 
   getLatestAnalysis: (id: string) => request(`/documents/${id}/analysis`, LatestAnalysisSchema),
 
