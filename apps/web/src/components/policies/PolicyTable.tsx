@@ -153,7 +153,12 @@ export const PolicyTable = ({
 }) => {
   const widest = Math.max(1, ...[...counts.values()].map((c) => c.covered + c.partial + c.gaps));
   return (
-    <Table.Root variant="surface" layout={{ initial: "auto", md: "fixed" }}>
+    <Table.Root
+      variant="surface"
+      layout={{ initial: "auto", md: "fixed" }}
+      // Short headers in narrow columns must not break mid-word ("Covere / d").
+      className="[&_thead_th]:whitespace-nowrap"
+    >
       <Table.Header>
         <Table.Row>
           <Table.ColumnHeaderCell width="28%">Policy</Table.ColumnHeaderCell>
