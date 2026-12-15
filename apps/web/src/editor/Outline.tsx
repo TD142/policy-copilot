@@ -8,7 +8,7 @@ const same = (a: OutlineEntry[], b: OutlineEntry[] | null) =>
   a.every((e, i) => e.blockId === b[i]?.blockId && e.text === b[i]?.text);
 
 /** Where a heading sits in the scrolled page; headings above this line count as passed. */
-const READ_LINE = 140;
+const READ_LINE = 160;
 
 /** The heading the reader is in: the last one that has scrolled past the reading line. */
 const useCurrentHeading = (editor: Editor, entries: OutlineEntry[]) => {

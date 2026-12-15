@@ -122,7 +122,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
 
   return (
     <>
-      <div className="sticky top-12 z-10 border-b border-line bg-panel">
+      <div className="sticky top-16 z-10 border-b border-line bg-panel">
         <div className="flex h-12 items-center gap-3 overflow-x-auto px-5">
           <h1 className="sr-only">{doc.title}</h1>
           {editor && <FormattingToolbar editor={editor} />}
@@ -173,7 +173,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
         <main className="flex min-w-0 flex-1 self-stretch bg-canvas">
           {/* Only where the page, the outline and the analysis panel all fit side by side. */}
           {editor && (
-            <aside className="sticky top-24 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 self-start overflow-y-auto py-8 pl-4 min-[1480px]:block">
+            <aside className="sticky top-28 hidden max-h-[calc(100vh-7rem)] w-60 shrink-0 self-start overflow-y-auto py-8 pl-4 min-[1480px]:block">
               <Outline editor={editor} />
             </aside>
           )}
@@ -191,7 +191,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
         </main>
         <aside
           aria-label="ISO 27001 mapping"
-          className="w-full shrink-0 border-t border-line bg-panel lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)] lg:w-[380px] lg:overflow-y-auto lg:border-t-0 lg:border-l"
+          className="w-full shrink-0 border-t border-line bg-panel lg:sticky lg:top-28 lg:h-[calc(100vh-7rem)] lg:w-[380px] lg:overflow-y-auto lg:border-t-0 lg:border-l"
         >
           <AnalysisPanel
             documentId={doc.id}
