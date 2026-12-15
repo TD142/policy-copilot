@@ -49,6 +49,12 @@
     @apply bg-surface text-ink antialiased;
   }
 
+  /* Tailwind v4 dropped the pointer from buttons; the app's own buttons get it back. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }

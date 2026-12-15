@@ -45,6 +45,13 @@
     "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", sans-serif;
   --heading-letter-spacing: -0.01em;
+
+  /* A hand on everything clickable: Radix defaults to the arrow, the desktop convention. */
+  --cursor-button: pointer;
+  --cursor-checkbox: pointer;
+  --cursor-menu-item: pointer;
+  --cursor-radio: pointer;
+  --cursor-switch: pointer;
 }
 
 /* The same green on a dark ground: low steps are deep tints, step 11 is the readable text green. */

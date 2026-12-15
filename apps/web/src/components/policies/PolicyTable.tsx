@@ -1,7 +1,7 @@
 import type { Coverage, DocumentSummary } from "@policy-copilot/core";
 import { DotsHorizontalIcon } from "@radix-ui/react-icons";
-import { useState } from "react";
-import { Link } from "react-router";
+import { useState, type MouseEvent } from "react";
+import { Link, useNavigate } from "react-router";
 import type { PolicyCounts } from "../../analysis.ts";
 import { formatDateTime, formatRelative } from "../../format.ts";
 import { CoverageBar } from "../overview/CoverageBar.tsx";
@@ -53,10 +53,21 @@ const PolicyRow = ({
   widest: number;
 }) => {
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
+  const navigate = useNavigate();
   const analysed = !!status?.analysedAt;
 
+  // The whole row opens the policy. The title stays a real link (keyboard, middle-click, open in
+  // new tab); clicks on the row's own controls, or inside its dialogs (portalled, so outside the
+  // row in the DOM but not in React's tree), are left alone.
+  const open = (event: MouseEvent<HTMLTableRowElement>) => {
+    const target = event.target as HTMLElement;
+    if (!event.currentTarget.contains(target) || target.closest("a, button, [role='menuitem']"))
+      return;
+    void navigate(`/documents/${doc.id}`);
+  };
+
   return (
-    <Table.Row align="center">
+    <Table.Row align="center" onClick={open} className="cursor-pointer hover:bg-(--gray-a2)">
       <Table.RowHeaderCell>
         <Link
           to={`/documents/${doc.id}`}
