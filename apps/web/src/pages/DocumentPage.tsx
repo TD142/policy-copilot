@@ -10,6 +10,7 @@ import { ImportWarnings } from "../components/document/ImportWarnings.tsx";
 import { Button, Callout, Checkbox, Flex, Skeleton, Text } from "../components/ui/index.ts";
 import { editorExtensions } from "../editor/extensions.ts";
 import { FormattingToolbar } from "../editor/FormattingToolbar.tsx";
+import { Outline } from "../editor/Outline.tsx";
 import { usePendingSuggestions } from "../editor/usePendingSuggestions.ts";
 import { formatDateTime } from "../format.ts";
 import { api } from "../api.ts";
@@ -169,12 +170,22 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
       )}
 
       <div className="flex flex-col lg:flex-row lg:items-start">
-        <main className="min-w-0 flex-1 self-stretch overflow-x-auto bg-canvas">
-          <div className="mx-auto w-full space-y-4 px-3 py-4 lg:w-fit lg:px-6 lg:py-8">
-            <ImportWarnings warnings={warnings} />
-            {save.isError && <ErrorNotice error={save.error} />}
-            <div className={`doc-page ${showIds ? "show-block-ids" : ""}`}>
-              <EditorContent editor={editor} />
+        <main className="flex min-w-0 flex-1 self-stretch bg-canvas">
+          {/* Only where the page, the outline and the analysis panel all fit side by side. */}
+          {editor && (
+            <aside className="sticky top-24 hidden h-[calc(100vh-6rem)] w-56 shrink-0 overflow-y-auto py-8 pl-4 min-[1480px]:block">
+              <Outline editor={editor} />
+            </aside>
+          )}
+          {/* Scrolls sideways itself when the page is wider than the room, so the outline beside
+              it can stay sticky (an overflow on <main> would make it the scroll container). */}
+          <div className="min-w-0 flex-1 overflow-x-auto">
+            <div className="mx-auto w-full space-y-4 px-3 py-4 lg:w-fit lg:px-6 lg:py-8">
+              <ImportWarnings warnings={warnings} />
+              {save.isError && <ErrorNotice error={save.error} />}
+              <div className={`doc-page ${showIds ? "show-block-ids" : ""}`}>
+                <EditorContent editor={editor} />
+              </div>
             </div>
           </div>
         </main>

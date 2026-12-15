@@ -1,5 +1,6 @@
 import type { Analysis, Block, Control, Gap, Mapping } from "@policy-copilot/core";
 import type { Editor } from "@tiptap/core";
+import { CheckIcon } from "@radix-ui/react-icons";
 import { useEffect, useRef, useState } from "react";
 import { groupByTheme } from "../../analysis.ts";
 import { setHighlightedBlock, showBlock } from "../../editor/citations.ts";
@@ -185,6 +186,7 @@ export const AnalysisPanel = ({
   const blocksById = new Map(blocks.map((b) => [b.id, b]));
   const analysis = latest.data?.analysis ?? null;
   const stale = latest.data ? !latest.data.current : false;
+  const upToDate = !!analysis && !stale && !analyse.isPending;
 
   const run = async () => {
     try {
@@ -214,14 +216,23 @@ export const AnalysisPanel = ({
           <Heading size="3" as="h2">
             ISO 27001 mapping
           </Heading>
-          <Button
-            variant="soft"
-            onClick={() => void run()}
-            disabled={!editor}
-            loading={analyse.isPending}
-          >
-            {analysis ? "Analyse again" : "Analyse"}
-          </Button>
+          {upToDate ? (
+            // Analysing unchanged text would only return the stored result, so say so instead.
+            <span title="The text hasn't changed since this analysis. Edit it to analyse again.">
+              <Button variant="soft" color="gray" disabled>
+                <CheckIcon /> Up to date
+              </Button>
+            </span>
+          ) : (
+            <Button
+              variant="soft"
+              onClick={() => void run()}
+              disabled={!editor}
+              loading={analyse.isPending}
+            >
+              {analysis ? "Analyse again" : "Analyse"}
+            </Button>
+          )}
         </Flex>
 
         {analyse.isPending && (
