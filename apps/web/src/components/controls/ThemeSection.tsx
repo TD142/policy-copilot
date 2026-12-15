@@ -41,7 +41,8 @@ export const ThemeSection = ({
           <Accordion.Trigger className="group grid w-full grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-4 py-3 text-left hover:bg-(--gray-a2) sm:grid-cols-[12rem_1fr_13rem_1rem]">
             <Text weight="medium">{theme}</Text>
             <div className="order-last col-span-2 sm:order-none sm:col-span-1">
-              <CoverageBar totals={totals} />
+              {/* The Coverage page is for reading detail, so nothing animates here. */}
+              <CoverageBar totals={totals} animated={false} />
             </div>
             <Text size="2" color="gray" className="text-right tabular-nums">
               {totals.covered + totals.partial} of {count} mapped

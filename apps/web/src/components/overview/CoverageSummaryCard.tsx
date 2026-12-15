@@ -7,8 +7,10 @@ import { CoverageBar, STATUS } from "./CoverageBar.tsx";
 export const CoverageSummaryCard = ({
   coverage,
   details = false,
+  animated = true,
 }: {
   coverage: Coverage;
+  animated?: boolean;
   /** Link to the Coverage page; off on that page itself. */
   details?: boolean;
 }) => {
@@ -32,7 +34,7 @@ export const CoverageSummaryCard = ({
           </Text>{" "}
           controls covered, from each policy's latest analysis.
         </Text>
-        <CoverageBar totals={coverage.totals} />
+        <CoverageBar totals={coverage.totals} animated={animated} />
         <ul className="divide-y divide-line">
           {CoverageStatusSchema.options.map((s) => (
             <li key={s}>

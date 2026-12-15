@@ -7,8 +7,14 @@ export const STATUS: Record<CoverageStatus, { label: string; pill: string; bar: 
   unaddressed: { label: "Not addressed", pill: "bg-canvas text-muted", bar: "bg-line" },
 };
 
-/** One stacked bar of every control's status. */
-export const CoverageBar = ({ totals }: { totals: Coverage["totals"] }) => {
+/** One stacked bar of every control's status. `animated` draws it in on first render. */
+export const CoverageBar = ({
+  totals,
+  animated = true,
+}: {
+  totals: Coverage["totals"];
+  animated?: boolean;
+}) => {
   const all = CoverageStatusSchema.options.reduce((sum, s) => sum + totals[s], 0);
   return (
     <div
@@ -19,7 +25,7 @@ export const CoverageBar = ({ totals }: { totals: Coverage["totals"] }) => {
         .join(", ")}
     >
       {/* The track stays put; the coloured part is revealed left to right on first render. */}
-      <div className="flex h-full w-full animate-bar-reveal">
+      <div className={`flex h-full w-full ${animated ? "animate-bar-reveal" : ""}`}>
         {CoverageStatusSchema.options.map((s) => (
           <div key={s} className={STATUS[s].bar} style={{ width: `${(totals[s] / all) * 100}%` }} />
         ))}

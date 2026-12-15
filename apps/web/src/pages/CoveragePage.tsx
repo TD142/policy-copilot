@@ -169,7 +169,7 @@ export const CoveragePage = () => {
 
         {data && framework.data && (
           <aside className="space-y-4" aria-label="Summary">
-            <CoverageSummaryCard coverage={data} />
+            <CoverageSummaryCard coverage={data} animated={false} />
             <Card size="2">
               <Text as="p" size="2" color="gray">
                 Not every control applies to every organisation. Which ones do is decided in a
