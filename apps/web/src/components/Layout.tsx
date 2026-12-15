@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link, NavLink, Outlet, useMatch } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration, useMatch } from "react-router";
 import { useDocument } from "../queries.ts";
 import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
 import { applyAppearance, saveAppearance } from "../appearance.ts";
@@ -166,6 +166,8 @@ export const Layout = () => {
         <div className="min-w-0 flex-1">
           <Outlet />
         </div>
+        {/* New pages open at the top; back and forward return to where you were. */}
+        <ScrollRestoration />
       </div>
     </div>
   );
