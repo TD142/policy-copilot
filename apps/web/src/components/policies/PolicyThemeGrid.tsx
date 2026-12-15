@@ -59,7 +59,7 @@ export const PolicyThemeGrid = ({
               </tr>
             </thead>
             <tbody>
-              {analysed.map((policy) => (
+              {analysed.map((policy, row) => (
                 <tr key={policy.id}>
                   <th scope="row" className="truncate pr-2 text-left font-normal">
                     <Link to={`/documents/${policy.id}`} className="hover:underline">
@@ -67,14 +67,16 @@ export const PolicyThemeGrid = ({
                       {policy.title.replace(/\s+policy$/i, "")}
                     </Link>
                   </th>
-                  {ThemeSchema.options.map((theme) => {
+                  {ThemeSchema.options.map((theme, column) => {
                     const count = mapped.get(policy.id)?.[theme] ?? 0;
                     const share = count / max;
                     return (
                       <td
                         key={theme}
-                        className="h-9 rounded-sm text-center tabular-nums"
+                        className="h-9 animate-cell-in rounded-sm text-center tabular-nums"
                         style={{
+                          // Cells appear one after another, row by row.
+                          animationDelay: `${(row * ThemeSchema.options.length + column) * 30}ms`,
                           // Never fully transparent, so an empty cell still reads as a cell.
                           background: `color-mix(in srgb, var(--jade-9) ${Math.round(6 + share * 74)}%, var(--color-panel-solid))`,
                           color: share > 0.5 ? "white" : undefined,

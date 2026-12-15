@@ -18,9 +18,12 @@ export const CoverageBar = ({ totals }: { totals: Coverage["totals"] }) => {
         .map((s) => `${totals[s]} ${STATUS[s].label.toLowerCase()}`)
         .join(", ")}
     >
-      {CoverageStatusSchema.options.map((s) => (
-        <div key={s} className={STATUS[s].bar} style={{ width: `${(totals[s] / all) * 100}%` }} />
-      ))}
+      {/* The track stays put; the coloured part is revealed left to right on first render. */}
+      <div className="flex h-full w-full animate-bar-reveal">
+        {CoverageStatusSchema.options.map((s) => (
+          <div key={s} className={STATUS[s].bar} style={{ width: `${(totals[s] / all) * 100}%` }} />
+        ))}
+      </div>
     </div>
   );
 };
