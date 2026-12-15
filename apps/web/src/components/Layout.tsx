@@ -116,7 +116,7 @@ export const Layout = () => {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-line bg-surface px-4">
+      <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-line bg-panel px-4">
         <Link
           to="/"
           className="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight"
@@ -136,7 +136,7 @@ export const Layout = () => {
 
       <div className="flex">
         <aside
-          className={`sticky top-12 h-[calc(100vh-3rem)] shrink-0 border-r border-line bg-surface py-3 ${compact ? "w-14 px-2" : "w-56 px-3"}`}
+          className={`sticky top-12 h-[calc(100vh-3rem)] shrink-0 border-r border-line bg-panel py-3 ${compact ? "w-14 px-2" : "w-56 px-3"}`}
         >
           <nav aria-label="Main" className="flex flex-col gap-0.5">
             {NAV.map(({ to, label, icon }) => (

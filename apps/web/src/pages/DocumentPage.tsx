@@ -2,10 +2,12 @@ import type { PolicyDocument } from "@policy-copilot/core";
 import { useMutation } from "@tanstack/react-query";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DownloadIcon } from "@radix-ui/react-icons";
 import { useBlocker, useLocation, useParams } from "react-router";
 import { AnalysisPanel } from "../components/AnalysisPanel.tsx";
 import { ErrorNotice } from "../components/ErrorNotice.tsx";
 import { ImportWarnings } from "../components/ImportWarnings.tsx";
+import { Button, Callout, Checkbox, Flex, Skeleton, Text } from "../components/ui/index.ts";
 import { editorExtensions } from "../editor/extensions.ts";
 import { FormattingToolbar } from "../editor/FormattingToolbar.tsx";
 import { usePendingSuggestions } from "../editor/usePendingSuggestions.ts";
@@ -34,19 +36,20 @@ const DownloadDocx = ({
   });
   return (
     <>
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        color="gray"
+        highContrast
         onClick={() => download.mutate()}
-        disabled={download.isPending}
+        loading={download.isPending}
         title={download.error?.message}
-        className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink hover:border-ink disabled:opacity-40"
       >
-        {download.isPending ? "Preparing…" : "Download .docx"}
-      </button>
+        <DownloadIcon /> Download .docx
+      </Button>
       {download.isError && (
-        <span role="alert" className="text-xs text-danger">
+        <Text role="alert" size="1" color="red">
           Download failed
-        </span>
+        </Text>
       )}
     </>
   );
@@ -118,58 +121,51 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
 
   return (
     <>
-      <div className="sticky top-12 z-10 border-b border-line bg-surface">
+      <div className="sticky top-12 z-10 border-b border-line bg-panel">
         <div className="flex h-12 items-center gap-3 px-5">
           <h1 className="sr-only">{doc.title}</h1>
           {editor && <FormattingToolbar editor={editor} />}
           <div className="ml-auto flex items-center gap-4">
-            <label className="flex items-center gap-1.5 text-xs text-muted">
-              <input
-                type="checkbox"
-                checked={showIds}
-                onChange={(e) => setShowIds(e.target.checked)}
-                className="accent-accent"
-              />
-              Block ids
-            </label>
-            <span aria-live="polite" className="text-xs text-muted">
+            <Text as="label" size="1" color="gray">
+              <Flex align="center" gap="2">
+                <Checkbox
+                  size="1"
+                  checked={showIds}
+                  onCheckedChange={(v) => setShowIds(v === true)}
+                />
+                Block ids
+              </Flex>
+            </Text>
+            <Text aria-live="polite" size="1" color="gray">
               {status}
-            </span>
+            </Text>
             <DownloadDocx doc={doc} saveIfDirty={saveIfDirty} />
-            <button
-              type="button"
-              onClick={saveNow}
-              disabled={!dirty || save.isPending}
-              className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent/90 disabled:opacity-40"
-            >
+            <Button onClick={saveNow} disabled={!dirty} loading={save.isPending}>
               Save
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {blocker.state === "blocked" && (
-        <div
+        <Callout.Root
           role="alertdialog"
           aria-label="Unsaved changes"
-          className="flex items-center gap-4 border-b border-warn/30 bg-warn-soft px-5 py-2 text-sm text-warn"
+          color="amber"
+          size="1"
+          mx="5"
+          mt="3"
         >
-          <span>You have unsaved changes.</span>
-          <button
-            type="button"
-            onClick={() => blocker.reset()}
-            className="font-medium underline-offset-2 hover:underline"
-          >
-            Stay
-          </button>
-          <button
-            type="button"
-            onClick={() => blocker.proceed()}
-            className="font-medium underline-offset-2 hover:underline"
-          >
-            Leave without saving
-          </button>
-        </div>
+          <Flex align="center" gap="4" wrap="wrap">
+            <Callout.Text>You have unsaved changes.</Callout.Text>
+            <Button size="1" variant="soft" onClick={() => blocker.reset()}>
+              Stay
+            </Button>
+            <Button size="1" variant="ghost" color="red" onClick={() => blocker.proceed()}>
+              Leave without saving
+            </Button>
+          </Flex>
+        </Callout.Root>
       )}
 
       <div className="flex items-start">
@@ -184,7 +180,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
         </main>
         <aside
           aria-label="ISO 27001 mapping"
-          className="sticky top-24 h-[calc(100vh-6rem)] w-[380px] shrink-0 overflow-y-auto border-l border-line bg-surface"
+          className="sticky top-24 h-[calc(100vh-6rem)] w-[380px] shrink-0 overflow-y-auto border-l border-line bg-panel"
         >
           <AnalysisPanel
             documentId={doc.id}
@@ -205,7 +201,20 @@ export const DocumentPage = () => {
   const document = useDocument(id);
   const warnings = (location.state as { warnings?: string[] } | null)?.warnings ?? [];
 
-  if (document.isPending) return <p className="p-10 text-sm text-muted">Loading…</p>;
+  if (document.isPending) {
+    return (
+      <div
+        className="mx-auto max-w-[210mm] space-y-4 p-10"
+        aria-busy="true"
+        aria-label="Loading policy"
+      >
+        <Skeleton height="32px" width="60%" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <Skeleton key={i} height="16px" />
+        ))}
+      </div>
+    );
+  }
   if (document.isError) {
     return (
       <div className="mx-auto max-w-3xl p-10">

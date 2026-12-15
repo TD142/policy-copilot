@@ -5,20 +5,27 @@
 @import "@radix-ui/themes/styles.css" layer(radix);
 @import "./theme.css";
 
-@theme {
-  --color-canvas: #ebe9e3;
-  --color-surface: #ffffff;
-  --color-ink: #1e1e1c;
-  --color-muted: #6b6a64;
-  --color-line: #d8d5cc;
-  --color-accent: #2e5a4c;
-  --color-accent-strong: #23463b;
-  --color-accent-soft: #e2ebe6;
-  --color-warn: #8a5a12;
-  --color-warn-soft: #f6ecd9;
-  --color-danger: #9b2c2c;
-  --color-danger-soft: #f6e3e1;
+/*
+ * One palette. Every colour utility reads a Radix variable where it is used (`inline`), so
+ * Tailwind classes and Radix components share theme.css's brand green and follow light and
+ * dark mode together. Nothing here holds a colour of its own.
+ */
+@theme inline {
+  --color-canvas: var(--gray-3);
+  --color-panel: var(--color-panel-solid);
+  --color-ink: var(--gray-12);
+  --color-muted: var(--gray-11);
+  --color-line: var(--gray-6);
+  --color-accent: var(--jade-9);
+  --color-accent-strong: var(--jade-11);
+  --color-accent-soft: var(--jade-3);
+  --color-warn: var(--amber-11);
+  --color-warn-soft: var(--amber-3);
+  --color-danger: var(--red-11);
+  --color-danger-soft: var(--red-3);
+}
 
+@theme {
   --font-sans:
     "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", sans-serif;
@@ -26,27 +33,15 @@
   --font-document: Calibri, Carlito, "Segoe UI", ui-sans-serif, sans-serif;
 }
 
-/* Dark mode: the same roles, on warm near-black. `.dark` is set on <html> and on every Radix
-   Theme root, dialogs included. */
-.dark {
-  --color-canvas: #111110;
-  --color-surface: #1a1a19;
-  --color-ink: #ececea;
-  --color-muted: #a8a69f;
-  --color-line: #3a3935;
-  --color-accent: #4f8f77;
-  --color-accent-strong: #a6d6c1;
-  --color-accent-soft: #1d2d27;
-  --color-warn: #e2ab55;
-  --color-warn-soft: #30260f;
-  --color-danger: #f07b70;
-  --color-danger-soft: #3a1c19;
-  color-scheme: dark;
-}
-
 @layer base {
+  /* <html> sits outside the Radix Theme, so it gets the page colour directly (overscroll). */
   html {
-    @apply bg-surface text-ink antialiased;
+    background: #ffffff;
+    @apply antialiased;
+  }
+  html.dark {
+    background: #111110;
+    color-scheme: dark;
   }
 
   /* Tailwind v4 dropped the pointer from buttons; the app's own buttons get it back. */
@@ -68,7 +63,7 @@
   font-family: var(--font-document);
   font-size: 11pt;
   line-height: 1.35;
-  background: var(--color-surface);
+  background: var(--color-panel-solid);
   box-shadow:
     0 1px 2px rgb(30 30 28 / 0.08),
     0 8px 24px rgb(30 30 28 / 0.06);
@@ -127,20 +122,20 @@
 }
 .doc-page td,
 .doc-page th {
-  border: 1px solid var(--color-muted);
+  border: 1px solid --theme(--color-muted);
   padding: 0.25em 0.45em;
   vertical-align: top;
   text-align: left;
 }
 
 .doc-page a {
-  color: var(--color-accent);
+  color: --theme(--color-accent);
   text-decoration: underline;
 }
 
 .doc-page .page-break {
   margin: 1.4em -25.4mm;
-  border-top: 1px dashed var(--color-line);
+  border-top: 1px dashed --theme(--color-line);
   position: relative;
 }
 .doc-page .page-break::after {
@@ -149,14 +144,14 @@
   right: 25.4mm;
   top: -0.7em;
   padding: 0 0.5em;
-  background: var(--color-surface);
-  color: var(--color-muted);
+  background: var(--color-panel-solid);
+  color: --theme(--color-muted);
   font: 10px var(--font-sans);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .doc-page .page-break.ProseMirror-selectednode {
-  border-top-color: var(--color-accent);
+  border-top-color: --theme(--color-accent);
 }
 
 /* Block ids in the left margin, for checking what the AI will cite. */
@@ -169,7 +164,7 @@
   left: -21mm;
   top: 0.2em;
   font: 10px/1.4 var(--font-mono);
-  color: var(--color-muted);
+  color: --theme(--color-muted);
   pointer-events: none;
 }
 .show-block-ids td [data-block-id]::before,
@@ -180,8 +175,8 @@
 
 /* The paragraph a citation points at, briefly. */
 .doc-page .citation-highlight {
-  background: var(--color-accent-soft);
-  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  background: --theme(--color-accent-soft);
+  box-shadow: 0 0 0 4px --theme(--color-accent-soft);
   border-radius: 2px;
   transition: background-color 0.3s;
 }
@@ -189,15 +184,15 @@
 /* Pending AI suggestions: shown like tracked changes, not part of the document until accepted. */
 .doc-page .suggestion-replaced {
   text-decoration: line-through;
-  text-decoration-color: var(--color-danger);
-  color: var(--color-muted);
-  background: var(--color-danger-soft);
+  text-decoration-color: --theme(--color-danger);
+  color: --theme(--color-muted);
+  background: --theme(--color-danger-soft);
 }
 .doc-page .suggestion-card {
   margin: 0.5em 0 0.8em;
   padding: 0.6em 0.8em;
-  border-left: 3px solid var(--color-accent);
-  background: var(--color-accent-soft);
+  border-left: 3px solid --theme(--color-accent);
+  background: --theme(--color-accent-soft);
   border-radius: 0 4px 4px 0;
   font-family: var(--font-sans);
 }
@@ -205,13 +200,13 @@
   font-size: 10px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-accent-strong);
+  color: --theme(--color-accent-strong);
 }
 .doc-page .suggestion-text {
   margin: 0.3em 0 0.5em;
   font-family: var(--font-document);
   font-size: 11pt;
-  color: var(--color-ink);
+  color: --theme(--color-ink);
 }
 .doc-page .suggestion-actions {
   display: flex;
@@ -222,13 +217,13 @@
   font-weight: 500;
   padding: 0.2em 0.7em;
   border-radius: 4px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid --theme(--color-accent);
 }
 .doc-page .suggestion-accept {
-  background: var(--color-accent);
+  background: --theme(--color-accent);
   color: white;
 }
 .doc-page .suggestion-reject {
-  background: var(--color-surface);
-  color: var(--color-accent);
+  background: var(--color-panel-solid);
+  color: --theme(--color-accent);
 }

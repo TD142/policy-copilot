@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 import type { PendingSuggestions } from "../editor/usePendingSuggestions.ts";
 import { useSuggest } from "../queries.ts";
 import { ErrorNotice } from "./ErrorNotice.tsx";
+import { Button, Flex, Text } from "./ui/index.ts";
 
 type SuggestionsContextValue = PendingSuggestions & {
   documentId: string;
@@ -17,8 +18,6 @@ const useSuggestions = () => {
   if (!value) throw new Error("SuggestAction must be inside SuggestionsContext.");
   return value;
 };
-
-const linkButton = "text-xs font-medium text-accent hover:text-accent-strong disabled:opacity-40";
 
 /** "Suggest wording" for a gap, "Strengthen" for a partial mapping, then Accept / Reject. */
 export const SuggestAction = ({ controlId, label }: { controlId: string; label: string }) => {
@@ -37,40 +36,31 @@ export const SuggestAction = ({ controlId, label }: { controlId: string; label: 
 
   if (suggestion) {
     return (
-      <div className="space-y-1.5 rounded-md bg-accent-soft/60 p-2.5">
-        <p className="text-xs text-ink">
+      <div className="space-y-2 rounded-(--radius-2) bg-accent-soft p-2.5">
+        <Text as="p" size="1">
           {suggestion.kind === "replace" ? "Rewrite" : "New paragraph"} shown in the document.{" "}
-          <span className="text-muted">{suggestion.rationale}</span>
-        </p>
-        <div className="flex gap-3">
-          <button type="button" onClick={() => accept(controlId)} className={linkButton}>
+          <Text color="gray">{suggestion.rationale}</Text>
+        </Text>
+        <Flex gap="2">
+          <Button size="1" onClick={() => accept(controlId)}>
             Accept
-          </button>
-          <button type="button" onClick={() => reject(controlId)} className={linkButton}>
+          </Button>
+          <Button size="1" variant="soft" color="gray" onClick={() => reject(controlId)}>
             Reject
-          </button>
-          <button
-            type="button"
-            onClick={() => showBlock(suggestion.anchorBlockId)}
-            className={linkButton}
-          >
+          </Button>
+          <Button size="1" variant="ghost" onClick={() => showBlock(suggestion.anchorBlockId)}>
             Show
-          </button>
-        </div>
+          </Button>
+        </Flex>
       </div>
     );
   }
 
   return (
     <div className="space-y-1.5">
-      <button
-        type="button"
-        onClick={() => void run()}
-        disabled={suggest.isPending}
-        className={linkButton}
-      >
-        {suggest.isPending ? "Drafting…" : label}
-      </button>
+      <Button size="1" variant="soft" onClick={() => void run()} loading={suggest.isPending}>
+        {label}
+      </Button>
       {suggest.isError && <ErrorNotice error={suggest.error} />}
     </div>
   );

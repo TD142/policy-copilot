@@ -7,6 +7,7 @@ import type { PendingSuggestions } from "../editor/usePendingSuggestions.ts";
 import { formatDateTime } from "../format.ts";
 import { useAnalyseDocument, useFramework, useLatestAnalysis } from "../queries.ts";
 import { ErrorNotice } from "./ErrorNotice.tsx";
+import { Badge, Button, Callout, Flex, Heading, Skeleton, Text } from "./ui/index.ts";
 import { SuggestAction, SuggestionsContext } from "./SuggestAction.tsx";
 
 const HIGHLIGHT_MS = 2500;
@@ -15,13 +16,9 @@ const excerpt = (text: string, max = 140) =>
   text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
 
 const CoverageBadge = ({ coverage }: { coverage: Mapping["coverage"] }) => (
-  <span
-    className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
-      coverage === "covered" ? "bg-accent-soft text-accent-strong" : "bg-warn-soft text-warn"
-    }`}
-  >
+  <Badge color={coverage === "covered" ? "jade" : "amber"} className="shrink-0">
     {coverage === "covered" ? "Covered" : "Partial"}
-  </span>
+  </Badge>
 );
 
 const ControlHeading = ({ control }: { control: Control }) => (
@@ -50,16 +47,18 @@ const MappingItem = ({
       {mapping.citations.map((blockId) => {
         const block = blocks.get(blockId);
         return (
-          <button
+          <Button
             key={blockId}
-            type="button"
+            size="1"
+            variant="surface"
+            color="gray"
             onClick={() => onCite(blockId)}
             title={block ? excerpt(block.text) : undefined}
             aria-label={`Show cited paragraph ${blockId}`}
-            className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-ink hover:border-accent hover:text-accent"
+            className="font-mono"
           >
             {blockId}
-          </button>
+          </Button>
         );
       })}
     </div>
@@ -94,12 +93,12 @@ const Results = ({
   return (
     <div className="space-y-6">
       <section aria-labelledby="mapped-heading">
-        <h3
-          id="mapped-heading"
-          className="text-xs font-semibold tracking-wide text-muted uppercase"
-        >
-          Mapped controls · {analysis.mappings.length}
-        </h3>
+        <Heading size="2" as="h3" id="mapped-heading">
+          Mapped controls{" "}
+          <Text color="gray" weight="regular">
+            {analysis.mappings.length}
+          </Text>
+        </Heading>
         {mappingGroups.length === 0 && (
           <p className="mt-2 text-sm text-muted">No controls were mapped.</p>
         )}
@@ -121,9 +120,12 @@ const Results = ({
       </section>
 
       <section aria-labelledby="gaps-heading">
-        <h3 id="gaps-heading" className="text-xs font-semibold tracking-wide text-muted uppercase">
-          Gaps · {analysis.gaps.length}
-        </h3>
+        <Heading size="2" as="h3" id="gaps-heading">
+          Gaps{" "}
+          <Text color={analysis.gaps.length ? "red" : "gray"} weight="regular">
+            {analysis.gaps.length}
+          </Text>
+        </Heading>
         <p className="mt-1 text-xs text-muted">
           Controls this policy should address but doesn&apos;t.
         </p>
@@ -208,22 +210,29 @@ export const AnalysisPanel = ({
       value={{ ...suggestions, documentId, saveIfDirty, showBlock: onCite }}
     >
       <div className="space-y-4 p-5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold">ISO 27001 mapping</h2>
-          <button
-            type="button"
+        <Flex justify="between" align="center" gap="3">
+          <Heading size="3" as="h2">
+            ISO 27001 mapping
+          </Heading>
+          <Button
+            variant="soft"
             onClick={() => void run()}
-            disabled={analyse.isPending || !editor}
-            className="rounded-md border border-accent px-3 py-1.5 text-sm font-medium text-accent hover:bg-accent-soft disabled:opacity-40"
+            disabled={!editor}
+            loading={analyse.isPending}
           >
-            {analyse.isPending ? "Analysing…" : analysis ? "Analyse again" : "Analyse"}
-          </button>
-        </div>
+            {analysis ? "Analyse again" : "Analyse"}
+          </Button>
+        </Flex>
 
         {analyse.isPending && (
-          <p aria-live="polite" className="text-sm text-muted">
-            Reading the policy against all 93 Annex A controls. This takes about ten seconds.
-          </p>
+          <div aria-live="polite" className="space-y-3">
+            <Text as="p" size="2" color="gray">
+              Reading the policy against all 93 Annex A controls. This takes about ten seconds.
+            </Text>
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} height="56px" />
+            ))}
+          </div>
         )}
         {analyse.isError && <ErrorNotice error={analyse.error} />}
         {(latest.isError || framework.isError) && (
@@ -231,9 +240,11 @@ export const AnalysisPanel = ({
         )}
 
         {stale && analysis && !analyse.isPending && (
-          <p className="rounded-md bg-warn-soft px-3 py-2 text-sm text-warn">
-            The text has changed since this analysis. Analyse again to update it.
-          </p>
+          <Callout.Root color="amber" size="1">
+            <Callout.Text>
+              The text has changed since this analysis. Analyse again to update it.
+            </Callout.Text>
+          </Callout.Root>
         )}
         {suggestions.problem && (
           <p role="status" className="text-sm text-muted">

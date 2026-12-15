@@ -40,7 +40,7 @@ export const ActivityCard = () => {
             <li key={`${item.kind}-${item.documentId}-${item.at}`} className="relative pl-5">
               <span
                 aria-hidden
-                className={`absolute top-1.5 left-0 size-[7px] rounded-full ring-2 ring-surface ${item.kind === "analysed" ? "bg-accent" : "bg-muted"}`}
+                className={`absolute top-1.5 left-0 size-[7px] rounded-full ring-2 ring-panel ${item.kind === "analysed" ? "bg-accent" : "bg-muted"}`}
               />
               <Text as="p" size="2">
                 {VERB[item.kind]}{" "}
