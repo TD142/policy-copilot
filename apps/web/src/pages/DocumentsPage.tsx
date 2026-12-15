@@ -14,7 +14,6 @@ import {
   Button,
   Card,
   Flex,
-  Heading,
   SegmentedControl,
   Skeleton,
   Text,
@@ -112,32 +111,31 @@ export const DocumentsPage = () => {
 
   return (
     <main
-      className={`min-h-screen space-y-6 px-10 py-10 ${dragging ? "outline-2 -outline-offset-8 outline-dashed outline-accent" : ""}`}
+      className={`min-h-screen space-y-6 px-10 py-8 ${dragging ? "outline-2 -outline-offset-8 outline-dashed outline-accent" : ""}`}
     >
-      <Flex justify="between" align="start" gap="4" wrap="wrap">
-        <div>
-          <Heading size="7" as="h1">
-            Policies
-          </Heading>
-          <Text as="p" size="2" color="gray" mt="1">
-            Word policies mapped to ISO/IEC 27001:2022 Annex A. Drop a .docx anywhere to import it.
-          </Text>
+      {/* The breadcrumb names the page; the heading is for screen readers and outlines. */}
+      <h1 className="sr-only">Policies</h1>
+      <input
+        ref={input}
+        type="file"
+        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        className="sr-only"
+        aria-label="Upload a .docx policy"
+        onChange={(e) => {
+          send(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      {dragging && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-x-0 bottom-8 z-30 flex justify-center"
+        >
+          <span className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white shadow-lg">
+            Drop the .docx to import it
+          </span>
         </div>
-        <Button size="2" loading={upload.isPending} onClick={() => input.current?.click()}>
-          <UploadIcon /> Import .docx
-        </Button>
-        <input
-          ref={input}
-          type="file"
-          accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          className="sr-only"
-          aria-label="Upload a .docx policy"
-          onChange={(e) => {
-            send(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </Flex>
+      )}
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-4">
@@ -155,9 +153,20 @@ export const DocumentsPage = () => {
             </Card>
           )}
           {documents.data?.length === 0 && (
-            <Text as="p" size="2" color="gray">
-              No policies yet. Import one to get started.
-            </Text>
+            <Card size="4">
+              <Flex direction="column" align="center" gap="3" py="6">
+                <Text size="3" weight="medium">
+                  No policies yet
+                </Text>
+                <Text size="2" color="gray" align="center">
+                  Import a Word policy to map it to ISO/IEC 27001:2022 Annex A, or drop a .docx
+                  anywhere on this page.
+                </Text>
+                <Button loading={upload.isPending} onClick={() => input.current?.click()}>
+                  <UploadIcon /> Import .docx
+                </Button>
+              </Flex>
+            </Card>
           )}
 
           {!!documents.data?.length && (
@@ -187,11 +196,16 @@ export const DocumentsPage = () => {
                     ))}
                   </SegmentedControl.Root>
                 )}
-                <Text size="2" color="gray" ml="auto">
-                  {shown.length === documents.data.length
-                    ? `${documents.data.length} policies`
-                    : `${shown.length} of ${documents.data.length} policies`}
-                </Text>
+                <Flex align="center" gap="4" ml="auto">
+                  <Text size="2" color="gray">
+                    {shown.length === documents.data.length
+                      ? `${documents.data.length} policies`
+                      : `${shown.length} of ${documents.data.length} policies`}
+                  </Text>
+                  <Button loading={upload.isPending} onClick={() => input.current?.click()}>
+                    <UploadIcon /> Import .docx
+                  </Button>
+                </Flex>
               </Flex>
               <PolicyTable docs={shown} statuses={statuses} counts={counts} />
             </>

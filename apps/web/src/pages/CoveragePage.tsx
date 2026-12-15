@@ -12,7 +12,6 @@ import {
   Callout,
   Card,
   Flex,
-  Heading,
   SegmentedControl,
   Skeleton,
   Text,
@@ -77,15 +76,8 @@ export const CoveragePage = () => {
     setParams(next === "all" ? {} : { status: next }, { replace: true });
 
   return (
-    <main className="min-h-screen space-y-6 px-10 py-10">
-      <div>
-        <Heading size="7" as="h1">
-          Coverage
-        </Heading>
-        <Text as="p" size="2" color="gray" mt="1">
-          ISO/IEC 27001:2022 Annex A across all your policies, from each policy's latest analysis.
-        </Text>
-      </div>
+    <main className="min-h-screen space-y-6 px-10 py-8">
+      <h1 className="sr-only">Coverage</h1>
 
       {error && <ErrorNotice error={error} />}
 
