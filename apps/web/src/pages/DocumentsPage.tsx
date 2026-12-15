@@ -112,7 +112,7 @@ export const DocumentsPage = () => {
 
   return (
     <main
-      className={`min-h-screen space-y-6 px-10 py-8 ${dragging ? "outline-2 -outline-offset-8 outline-dashed outline-accent" : ""}`}
+      className={`min-h-screen space-y-6 px-4 py-6 md:px-10 md:py-8 ${dragging ? "outline-2 -outline-offset-8 outline-dashed outline-accent" : ""}`}
     >
       {overview ? <Greeting coverage={overview.coverage} /> : <h1 className="sr-only">Policies</h1>}
       <input
@@ -177,7 +177,7 @@ export const DocumentsPage = () => {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   aria-label="Search policies"
-                  className="w-64"
+                  className="w-full sm:w-64"
                 >
                   <TextField.Slot>
                     <MagnifyingGlassIcon />
@@ -185,16 +185,18 @@ export const DocumentsPage = () => {
                 </TextField.Root>
                 {/* The filters need coverage, so they appear once it has loaded. */}
                 {coverage.data && (
-                  <SegmentedControl.Root
-                    value={filter}
-                    onValueChange={(value) => setFilter(value as Filter)}
-                  >
-                    {Object.entries(FILTERS).map(([value, label]) => (
-                      <SegmentedControl.Item key={value} value={value}>
-                        {label}
-                      </SegmentedControl.Item>
-                    ))}
-                  </SegmentedControl.Root>
+                  <div className="max-w-full overflow-x-auto">
+                    <SegmentedControl.Root
+                      value={filter}
+                      onValueChange={(value) => setFilter(value as Filter)}
+                    >
+                      {Object.entries(FILTERS).map(([value, label]) => (
+                        <SegmentedControl.Item key={value} value={value}>
+                          {label}
+                        </SegmentedControl.Item>
+                      ))}
+                    </SegmentedControl.Root>
+                  </div>
                 )}
                 <Flex align="center" gap="4" ml="auto">
                   <Text size="2" color="gray">

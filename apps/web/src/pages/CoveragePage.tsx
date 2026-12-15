@@ -83,7 +83,7 @@ export const CoveragePage = () => {
     setParams(next === "all" ? {} : { status: next }, { replace: true });
 
   return (
-    <main className="min-h-screen space-y-6 px-10 py-8">
+    <main className="min-h-screen space-y-6 px-4 py-6 md:px-10 md:py-8">
       <h1 className="sr-only">Coverage</h1>
 
       {error && <ErrorNotice error={error} />}
@@ -109,22 +109,24 @@ export const CoveragePage = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search controls by id or title"
-              className="w-64"
+              className="w-full sm:w-64"
             >
               <TextField.Slot>
                 <MagnifyingGlassIcon />
               </TextField.Slot>
             </TextField.Root>
-            <SegmentedControl.Root value={status ?? "all"} onValueChange={filter}>
-              <SegmentedControl.Item value="all">
-                All {data?.controls.length ?? ""}
-              </SegmentedControl.Item>
-              {CoverageStatusSchema.options.map((s) => (
-                <SegmentedControl.Item key={s} value={s}>
-                  {STATUS[s].label} {data?.totals[s] ?? ""}
+            <div className="max-w-full overflow-x-auto">
+              <SegmentedControl.Root value={status ?? "all"} onValueChange={filter}>
+                <SegmentedControl.Item value="all">
+                  All {data?.controls.length ?? ""}
                 </SegmentedControl.Item>
-              ))}
-            </SegmentedControl.Root>
+                {CoverageStatusSchema.options.map((s) => (
+                  <SegmentedControl.Item key={s} value={s}>
+                    {STATUS[s].label} {data?.totals[s] ?? ""}
+                  </SegmentedControl.Item>
+                ))}
+              </SegmentedControl.Root>
+            </div>
           </Flex>
 
           {(coverage.isPending || framework.isPending) && !error && <LoadingTables />}

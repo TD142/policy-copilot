@@ -61,13 +61,15 @@ export const ThemeSection = ({
         </h2>
       </Accordion.Header>
       <Accordion.Content className="border-t border-line">
-        <Table.Root variant="ghost" layout="fixed">
+        <Table.Root variant="ghost" layout={{ initial: "auto", md: "fixed" }}>
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeaderCell width="9%">Control</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell width="39%">Title</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell width="14%">Status</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell width="38%">Policies</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell width="38%" className="hidden md:table-cell">
+                Policies
+              </Table.ColumnHeaderCell>
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -80,7 +82,7 @@ export const ThemeSection = ({
                 <Table.Cell>
                   <Badge color={BADGE[row.status]}>{STATUS[row.status].label}</Badge>
                 </Table.Cell>
-                <Table.Cell>
+                <Table.Cell className="hidden md:table-cell">
                   <PolicyLinks row={row} titles={titles} />
                 </Table.Cell>
               </Table.Row>

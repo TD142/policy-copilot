@@ -10,6 +10,9 @@ import { DeleteDialog, RenameDialog } from "./PolicyDialogs.tsx";
 
 type PolicyStatus = Coverage["policies"][number];
 
+/** Columns that only fit from tablet width up; phones get policy, gaps and date. */
+const WIDE = "hidden md:table-cell";
+
 /** When it was analysed; flagged only when that needs doing again. */
 const LastAnalysed = ({ status }: { status: PolicyStatus | undefined }) => {
   if (!status?.analysedAt) return <Badge color="gray">Not analysed</Badge>;
@@ -25,8 +28,16 @@ const LastAnalysed = ({ status }: { status: PolicyStatus | undefined }) => {
   );
 };
 
-const Count = ({ value, alert = false }: { value: number | undefined; alert?: boolean }) => (
-  <Table.Cell justify="end" className="tabular-nums">
+const Count = ({
+  value,
+  alert = false,
+  className = "",
+}: {
+  value: number | undefined;
+  alert?: boolean;
+  className?: string;
+}) => (
+  <Table.Cell justify="end" className={`tabular-nums ${className}`}>
     {value === undefined ? (
       <Text color="gray">–</Text>
     ) : (
@@ -76,7 +87,7 @@ const PolicyRow = ({
           {doc.title}
         </Link>
       </Table.RowHeaderCell>
-      <Table.Cell>
+      <Table.Cell className={WIDE}>
         {analysed && counts && (
           <div
             style={{
@@ -94,8 +105,8 @@ const PolicyRow = ({
           </div>
         )}
       </Table.Cell>
-      <Count value={analysed ? (counts?.covered ?? 0) : undefined} />
-      <Count value={analysed ? (counts?.partial ?? 0) : undefined} />
+      <Count value={analysed ? (counts?.covered ?? 0) : undefined} className={WIDE} />
+      <Count value={analysed ? (counts?.partial ?? 0) : undefined} className={WIDE} />
       <Count value={analysed ? (counts?.gaps ?? 0) : undefined} alert />
       <Table.Cell>
         <LastAnalysed status={status} />
@@ -142,15 +153,17 @@ export const PolicyTable = ({
 }) => {
   const widest = Math.max(1, ...[...counts.values()].map((c) => c.covered + c.partial + c.gaps));
   return (
-    <Table.Root variant="surface" layout="fixed">
+    <Table.Root variant="surface" layout={{ initial: "auto", md: "fixed" }}>
       <Table.Header>
         <Table.Row>
           <Table.ColumnHeaderCell width="28%">Policy</Table.ColumnHeaderCell>
-          <Table.ColumnHeaderCell width="16%">Coverage</Table.ColumnHeaderCell>
-          <Table.ColumnHeaderCell width="9%" justify="end">
+          <Table.ColumnHeaderCell width="16%" className={WIDE}>
+            Coverage
+          </Table.ColumnHeaderCell>
+          <Table.ColumnHeaderCell width="9%" justify="end" className={WIDE}>
             Covered
           </Table.ColumnHeaderCell>
-          <Table.ColumnHeaderCell width="9%" justify="end">
+          <Table.ColumnHeaderCell width="9%" justify="end" className={WIDE}>
             Partial
           </Table.ColumnHeaderCell>
           <Table.ColumnHeaderCell width="9%" justify="end">

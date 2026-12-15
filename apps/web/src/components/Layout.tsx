@@ -120,14 +120,15 @@ export const Layout = () => {
         <Link
           to="/"
           className="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight"
+          aria-label="Policy Copilot"
         >
           <Logo />
-          Policy Copilot
+          <span className="hidden sm:inline">Policy Copilot</span>
         </Link>
         <Separator />
         <Breadcrumb />
         <div className="ml-auto flex shrink-0 items-center gap-3">
-          <Badge variant="outline" color="gray" size="2">
+          <Badge variant="outline" color="gray" size="2" className="hidden sm:inline-flex">
             ISO/IEC 27001:2022
           </Badge>
           <AppearanceToggle />
@@ -136,7 +137,8 @@ export const Layout = () => {
 
       <div className="flex">
         <aside
-          className={`sticky top-12 h-[calc(100vh-3rem)] shrink-0 border-r border-line bg-panel py-3 ${compact ? "w-14 px-2" : "w-56 px-3"}`}
+          // Icons only on a policy (the editor needs the width) and on small screens.
+          className={`sticky top-12 h-[calc(100vh-3rem)] shrink-0 border-r border-line bg-panel py-3 ${compact ? "w-14 px-2" : "w-14 px-2 md:w-56 md:px-3"}`}
         >
           <nav aria-label="Main" className="flex flex-col gap-0.5">
             {NAV.map(({ to, label, icon }) => (
@@ -156,7 +158,7 @@ export const Layout = () => {
                 }
               >
                 {icon}
-                {!compact && label}
+                {!compact && <span className="hidden md:inline">{label}</span>}
               </NavLink>
             ))}
           </nav>

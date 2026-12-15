@@ -122,7 +122,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
   return (
     <>
       <div className="sticky top-12 z-10 border-b border-line bg-panel">
-        <div className="flex h-12 items-center gap-3 px-5">
+        <div className="flex h-12 items-center gap-3 overflow-x-auto px-5">
           <h1 className="sr-only">{doc.title}</h1>
           {editor && <FormattingToolbar editor={editor} />}
           <div className="ml-auto flex items-center gap-4">
@@ -168,9 +168,9 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
         </Callout.Root>
       )}
 
-      <div className="flex items-start">
+      <div className="flex flex-col lg:flex-row lg:items-start">
         <main className="min-w-0 flex-1 self-stretch overflow-x-auto bg-canvas">
-          <div className="mx-auto w-fit space-y-4 px-6 py-8">
+          <div className="mx-auto w-full space-y-4 px-3 py-4 lg:w-fit lg:px-6 lg:py-8">
             <ImportWarnings warnings={warnings} />
             {save.isError && <ErrorNotice error={save.error} />}
             <div className={`doc-page ${showIds ? "show-block-ids" : ""}`}>
@@ -180,7 +180,7 @@ const DocumentEditor = ({ doc, warnings }: { doc: PolicyDocument; warnings: stri
         </main>
         <aside
           aria-label="ISO 27001 mapping"
-          className="sticky top-24 h-[calc(100vh-6rem)] w-[380px] shrink-0 overflow-y-auto border-l border-line bg-panel"
+          className="w-full shrink-0 border-t border-line bg-panel lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)] lg:w-[380px] lg:overflow-y-auto lg:border-t-0 lg:border-l"
         >
           <AnalysisPanel
             documentId={doc.id}
